@@ -92,6 +92,9 @@ What the numbers support:
   this "a small drop that we cannot firmly separate from noise", not a proven effect.
 - The result varies by site: with the site held out, LightGBM scores 0.86 on Lamb and 0.66 on Bear, but only 0.05 on
   Gator, where the use-type baseline scores 0.56. Per-site numbers rest on few buildings.
+  A follow-up description (`reports/cls_site_diagnosis.json`, exploratory, no cause tested) shows Gator is an intense
+  site (median 175 kWh/m2/yr against 110; 43 of 67 buildings High) with unusual weeks (69 % of its weeks have no daily
+  rhythm against 16 % elsewhere, where such weeks lean Low). The model called 61 of 67 Gator buildings Low.
 
 Limits: protocol differences mix several changes at once (unseen buildings, unseen sites, different class balance
 per fold), and the experiment does not separate them. Single seed for P1, P1b and P3.

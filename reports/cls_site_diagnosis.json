@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-12-01T03:17:26.331087+00:00",
+  "site": "Gator",
+  "buildings_in_site_sample": 67,
+  "fold_cutoffs_kwh_m2_yr": [
+    77.20368176609912,
+    152.0029792156244
+  ],
+  "site_true_class_counts": {
+    "High": 43,
+    "Medium": 12,
+    "Low": 12
+  },
+  "site_use_types": {
+    "Public services": 28,
+    "Entertainment/public assembly": 22,
+    "Other": 8,
+    "Office": 7,
+    "Warehouse/storage": 2
+  },
+  "site_median_eui": 175.32145593176216,
+  "cohort_median_eui": 109.74499898153827,
+  "building_level_accuracy": 0.16417910447761194,
+  "predicted_class_counts": {
+    "Low": 61,
+    "Medium": 5,
+    "High": 1
+  },
+  "confusion_true_by_predicted": {
+    "Low": {
+      "Low": 11,
+      "Medium": 0,
+      "High": 1
+    },
+    "Medium": {
+      "Low": 12,
+      "Medium": 0,
+      "High": 0
+    },
+    "High": {
+      "Low": 38,
+      "Medium": 5,
+      "High": 0
+    }
+  },
+  "feature_medians": {
+    "load_factor": {
+      "site_median": 0.812770870513587,
+      "other_sites_median": 0.6528261422326358
+    },
+    "cv": {
+      "site_median": 0.20043911667736766,
+      "other_sites_median": 0.2349537820250937
+    },
+    "acf_lag24": {
+      "site_median": 0.06588087929923113,
+      "other_sites_median": 0.6251220970568898
+    },
+    "temp_corr": {
+      "site_median": 0.0370552801783959,
+      "other_sites_median": 0.31242053915479645
+    },
+    "zero_fraction": {
+      "site_median": 0.0,
+      "other_sites_median": 0.0
+    }
+  },
+  "no_daily_rhythm_rule": "week-level acf_lag24 < 0.3; class = whole-cohort tercile of the week's building",
+  "site_weeks_in_sample": 1146,
+  "share_weeks_no_daily_rhythm_site": 0.69,
+  "share_weeks_no_daily_rhythm_other_sites": 0.159,
+  "class_mix_no_daily_rhythm_other_sites": {
+    "weeks": 4592,
+    "buildings": 959,
+    "Low": 0.419,
+    "Medium": 0.26,
+    "High": 0.321
+  },
+  "class_mix_no_daily_rhythm_in_site": {
+    "weeks": 791,
+    "buildings": 67,
+    "Low": 0.2,
+    "Medium": 0.167,
+    "High": 0.633
+  },
+  "class_mix_daily_rhythm_other_sites": {
+    "weeks": 24262,
+    "buildings": 1392,
+    "Low": 0.315,
+    "Medium": 0.364,
+    "High": 0.321
+  },
+  "caveat": "Exploratory description of one site. It shows what differs, not why; no cause was tested."
+}

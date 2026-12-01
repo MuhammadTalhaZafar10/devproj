@@ -1357,18 +1357,40 @@ classified 64.2\% correctly (weighted F1 0.555). So at Gator, use type
 predicted the class far better than its average across sites (0.341
 under P3), while load shape pointed the wrong way.
 
-The result files do not record Gator's class distribution or the
-predicted classes, so we cannot diagnose the cause. Several explanations
-are possible, and none has been tested. Gator's buildings may combine
-load shapes with intensities in a way that differs from the other 17
-sites, for example through climate or through a different split of
-building services between the electricity meter and other meters.
-Floor-area or metering conventions at the site may differ. Or Gator's
-buildings may be concentrated in one class under the refitted cutoffs,
-which would make any systematic shift costly. Whatever the cause, Gator
-shows that a model with good average skill on unseen sites can fail
-badly on a particular site. The per-site spread in Figure 6 is as
-important as the mean.
+We re-ran the Gator fold and described the site
+(\texttt{reports/cls\_site\_diagnosis.json}; same 30,000-row sample,
+LightGBM, cutoffs of 77 and 152 kWh m\textsuperscript{-2}
+yr\textsuperscript{-1} refitted without Gator). The description is
+exploratory: it shows what differs, not why.
+
+Two things stand out. First, Gator is an intense site. Its median
+intensity is 175 kWh m\textsuperscript{-2} yr\textsuperscript{-1}
+against 110 for the whole cohort, and 43 of its 67 buildings are High
+under the fold's cutoffs, with 12 Medium and 12 Low. The model labelled
+61 of the 67 buildings Low, 5 Medium and 1 High; it classified none of
+the 43 High buildings correctly (38 were called Low). Second, Gator's
+weeks look different from the other sites' weeks. The median lag-24
+autocorrelation of the normalised load is 0.07 at Gator against 0.63
+elsewhere, the median load factor is 0.81 against 0.65, and the median
+correlation with outdoor temperature is 0.04 against 0.31. We called a
+week ``without a daily rhythm'' when its lag-24 autocorrelation was
+below 0.3, a threshold fixed before the check was run. Such weeks make
+up 69\% of Gator's weeks but 16\% of the weeks at the other sites.
+
+At the other sites, weeks without a daily rhythm lean towards Low: 42\%
+belong to Low buildings, against 32\% of the weeks that do have a
+rhythm. At Gator, 63\% of such weeks belong to High buildings. A model
+trained without Gator meets, at Gator, a kind of week that elsewhere
+hints at low intensity, in buildings that are mostly intense. That is
+consistent with the predictions, but the tilt elsewhere is modest (42\%
+against 32\%, so most such weeks are not Low), and we did not test it by
+intervention, for example by removing the rhythm features or by
+retraining with Gator. Metering or floor-area conventions at the site
+remain possible explanations. Whatever the cause, Gator shows that a
+model with good average skill on unseen sites can fail badly on a
+particular site, and that the failure here looks systematic (61 of 67
+buildings called Low) rather than random. The per-site spread in Figure
+6 is as important as the mean.
 
 \hypertarget{practical-meaning-of-whole-site-generalisation}{%
 \subsection{6.5 Practical meaning of whole-site
@@ -1458,7 +1480,7 @@ validity}\label{limitations-and-threats-to-validity}}
 \item
   \textbf{Per-site sample sizes.} Four sites have fewer than 15 test
   buildings, so their per-site scores are very uncertain. The Gator
-  failure could not be diagnosed from the stored results.
+  failure is described (Section 6.4) but its cause was not tested.
 \item
   \textbf{Prior-art search.} Our search covered abstracts and
   open-access full text in OpenAlex, Europe PMC and arXiv. Two candidate
@@ -1533,6 +1555,9 @@ with these commands, in this order:
 \item
   \texttt{python\ -m\ backend.scripts.run\_cls\_improve}. This runs the
   improvement attempt and writes \texttt{reports/cls\_improvement.json}.
+  The Gator description of Section 6.4 comes from
+  \texttt{python\ -m\ backend.scripts.diagnose\_site}, which writes
+  \texttt{reports/cls\_site\_diagnosis.json}.
 \item
   \texttt{python\ -m\ backend.scripts.sync\_frontend\_data}. This copies
   the result files to the web page.
