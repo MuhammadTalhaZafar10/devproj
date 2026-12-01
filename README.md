@@ -52,6 +52,28 @@ cd frontend && npm ci && npm start                   # page on http://localhost:
 
 Without a trained artifact `/predict` answers 503. There is no fake fallback model.
 
+## Run with Docker (Lab 13)
+
+```bash
+docker compose up --build        # builds both images, starts backend (5000) and frontend (4200)
+docker compose ps                # both services should be Up; the backend should be (healthy)
+# open http://localhost:4200  (the page calls the API through nginx at /api)
+docker compose down              # stop and remove the containers and network
+```
+
+| File | Role |
+|---|---|
+| `compose.yaml` | Two services: `backend` (port 5000) and `frontend` (port 4200, waits for the backend health check) |
+| `backend/Dockerfile` | Python 3.11 slim + gunicorn, runs as a non-root user, copies only the model, schema and result files it needs |
+| `frontend/Dockerfile`, `frontend/nginx.conf` | Builds the Angular app, serves it with nginx and forwards `/api/*` to the backend |
+| `.dockerignore`, `frontend/.dockerignore` | The backend context is a whitelist, so datasets, notebooks, PDFs and virtual environments never enter an image |
+| `.github/workflows/docker-build.yml` | On every push or pull request to `main`: builds both images, starts them with Compose and smoke-tests the live API and the frontend proxy |
+
+What the workflow proves: both images build on a clean GitHub-hosted runner, the containers start, the backend reports
+healthy, `/predict` answers a real request and the frontend reaches the backend through the proxy. It does **not**
+prove model accuracy, production readiness, a public deployment or continuous deployment. The served model
+(`backend/models/cls_model.joblib`, 1.4 MB, public data) is committed so that the image works without a training step.
+
 ## Honest limits
 
 - Not the paper's 374 features or its exact cohort (1,494 buildings), so compare sizes, not decimals.

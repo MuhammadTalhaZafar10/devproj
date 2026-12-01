@@ -1,0 +1,15 @@
+# Whitelist for the backend image (build context = repository root).
+# Everything is excluded by default, so datasets, notebooks, PDFs, tokens, virtual environments
+# and the frontend never enter the build context.
+*
+!backend/__init__.py
+!backend/app.py
+!backend/requirements-serve.txt
+!backend/cls
+!backend/models/cls_model.joblib
+!backend/models/cls_schema.json
+!reports/classification_results.json
+!reports/cls_examples.json
+!reports/cls_novelty_results.json
+**/__pycache__
+**/*.pyc

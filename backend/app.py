@@ -213,4 +213,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
+    # Local default is loopback only; containers set FLASK_HOST=0.0.0.0. Docker serves with gunicorn instead.
+    app.run(
+        host=os.getenv("FLASK_HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG") == "1",
+    )
