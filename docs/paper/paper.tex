@@ -128,7 +128,9 @@ building-level 95\% bootstrap intervals. Building-level weighted F1 was
 0.53 to 0.55 with whole sites held out, against 0.34 for the use-type
 baseline and 0.16 for the majority class. Part of the first drop is
 built into the data, because all weeks of a building share its label.
-Per-site scores ranged from 0.05 to 0.86.
+Per-site scores ranged from 0.05 to 0.86. The work followed DevOps
+practice: version control with Git, command-line scripts, Docker
+containers and automated checks with GitHub Actions on every push.
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -1524,6 +1526,12 @@ over several seeds and with paired intervals, add the paper's
 pattern-based features, and test whether a few labelled buildings at a
 new site can correct failures such as Gator's.
 
+The study was carried out with DevOps practice: scripted command-line
+steps, version control on GitHub, two Docker containers started with
+Docker Compose, and GitHub Actions workflows that test, build and
+publish the work on every push. This made the results repeatable and the
+application runnable on another machine.
+
 \hypertarget{reproducibility-and-software-availability}{%
 \section{Reproducibility and software
 availability}\label{reproducibility-and-software-availability}}
@@ -1589,16 +1597,22 @@ Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost
 3.2.0, numpy 2.4.6 and pandas 3.1.1. Hardware: 4 CPU cores, 6 GB memory,
 no GPU.
 
-The test suite includes the scale-invariance test of Section 4.1; 46
-backend tests and 6 frontend tests passed locally. A Flask API
+The test suite includes the scale-invariance test of Section 4.1; 48
+backend tests and 12 frontend tests passed locally. A Flask API
 (\texttt{/health}, \texttt{/model-info}, \texttt{/results},
 \texttt{/novelty}, \texttt{/examples}, \texttt{/predict}) serves the
 model; \texttt{/predict} accepts 168 hourly readings or the 54 features
-and returns HTTP 503 when no trained model is present. An Angular page
-shows the stored results and, when the API is reachable, classifies a
-submitted week. On 30 held-out single weeks the API returned the correct
-class 14 times (47\%), consistent with the row-level whole-building
-score, since one week is a noisy sample of a building.
+and returns HTTP 503 when no trained model is present. With each
+prediction it returns the six features that moved the result most, taken
+from LightGBM's per-feature contributions (SHAP values); these describe
+what the model relied on, not what causes consumption. An Angular page
+shows the stored results, charts the held-out score of every site
+against the use-type baseline and, when the API is reachable, classifies
+a stored week or one uploaded by the user as a comma-separated values
+(CSV) file, showing those reasons in plain language. On 30 held-out
+single weeks the API returned the correct class 14 times (47\%),
+consistent with the row-level whole-building score, since one week is a
+noisy sample of a building.
 
 \hypertarget{containerised-deployment-and-continuous-integration}{%
 \subsection{Containerised deployment and continuous
@@ -1715,6 +1729,9 @@ Docker workflow on the main branch & GitHub-hosted runner (run
 48704846653, commit \texttt{488e9e7}) & Passed \\
 Test workflow and page deployment, same commit & GitHub-hosted runner &
 Both passed \\
+All three workflows after the upload, site chart and explanation
+features were added & GitHub-hosted runner (commit \texttt{32a87fb}) &
+All passed \\
 \bottomrule
 \end{longtable}
 
@@ -1771,6 +1788,86 @@ developer's machine and, briefly, on the CI runner. There is no
 continuous deployment of the backend. The public GitHub Pages site
 serves the static results; its live classification works only when a
 backend is running locally.
+
+\hypertarget{devops-practices-how-they-were-used-and-how-they-helped}{%
+\subsection{DevOps practices: how they were used and how they
+helped}\label{devops-practices-how-they-were-used-and-how-they-helped}}
+
+DevOps practice means that building, testing and releasing software are
+scripted and repeated automatically, not done by hand. Table 11
+summarises which practices were used in this study and what each one
+contributed.
+
+\textbf{Table 11.} DevOps tools, their use in this study and their
+contribution.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule
+\begin{minipage}[b]{\linewidth}\raggedright
+Tool or practice
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+How it was used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+How it helped
+\end{minipage} \\
+\midrule
+\endhead
+Command-line interface (CLI) & Data preparation, training, tests,
+figures, the paper build and the containers are all run as terminal
+commands, for example
+\texttt{python\ -m\ backend.scripts.run\_cls\_reproduction},
+\texttt{pytest}, \texttt{npm\ run\ build} and
+\texttt{docker\ compose\ up} & Every result can be regenerated by
+repeating the listed commands, with no manual notebook steps \\
+Git & One repository at the project root holds the code, results,
+deployment files and paper; each change is a commit & Changes are
+traceable and reversible; the earlier version of the project was kept on
+an archive branch when it was replaced \\
+GitHub and pull requests & The container work was developed on a
+separate branch and merged through pull request 15 after its checks
+passed & The main branch and the public page were not at risk while the
+container build was still unproven \\
+Docker & The backend and frontend are each built into an image with
+fixed software versions & Another machine with Docker can run the
+application without installing Python or Node.js, using the same
+versions that were tested \\
+Docker Compose & One file describes both containers and starts the
+frontend only after the backend is healthy & A single command replaces
+two terminals and a manual start order \\
+GitHub Actions & Three workflows run automatically: tests and frontend
+build; container build with smoke tests; publication of the static page
+& Each push is checked on a clean machine, so a change that only works
+on the developer's computer is noticed; the public page updates without
+manual copying \\
+\bottomrule
+\end{longtable}
+
+\textbf{An example of the cycle.} The CSV upload, the site chart and the
+prediction explanations were added after the first deployment. They were
+written with new tests, run and checked in the rebuilt containers on the
+development machine (Figure 12), committed and pushed. The three
+workflows then rebuilt and tested the application on GitHub's machines
+and republished the page.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{figures/fig12_upload.png}
+\caption{Figure 12. The containerised application after the later
+additions: a user's own CSV file with one week of readings is
+classified, and the features that moved the result are listed in plain
+language.}
+\end{figure}
+
+\textbf{What automation did not catch.} A later manual test found that
+the containerised backend rejected requests coming from the public
+GitHub Pages site, because that address was missing from the list of
+allowed origins. All workflows had passed, since the smoke tests call
+the backend from the same machine. The setting was corrected in the
+backend image. The frontend unit tests are also run locally only; the
+test workflow builds the frontend but does not run them.
 
 \hypertarget{declarations}{%
 \section{Declarations}\label{declarations}}

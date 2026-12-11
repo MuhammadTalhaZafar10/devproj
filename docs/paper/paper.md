@@ -2,7 +2,7 @@
 title: "Reproducing a smart-meter building performance-class classifier on BDG2 and evaluating it on unseen buildings and unseen sites"
 author: "Muhammad Talha Zafar (Institution, Department, City, Country)"
 abstract: |
-  Raymand et al. (2023) classified buildings of the Building Data Genome Project 2 (BDG2) into Low, Medium and High electricity-consumption classes from smart-meter features. With a random 20% test split of buildings, they reported a test weighted F1 of 0.604 for a Random Forest and 0.622 for their best pipeline. We reproduced this task on 1,470 BDG2 buildings at 18 sites with 54 to 66 scale-free load-shape features, which by construction cannot encode absolute consumption or floor area; the unpublished class cutoffs were set at cohort terciles. Under the paper's protocol, four tree ensembles scored 0.595 to 0.607 (standard deviation 0.013 to 0.019 over five splits), in the same band as the paper; Random Forest scored 0.604 ± 0.015. Three leakage-free modifications did not raise the score above 0.604, so the paper's 0.622 was not exceeded. We then evaluated the classifiers under a ladder of stricter protocols on a 30,000-row sample of the 100,000-row building-week table, with majority-class and use-type-only baselines and building-level 95% bootstrap intervals. Building-level weighted F1 was 0.73 to 0.77 with random rows, 0.59 with whole buildings held out and 0.53 to 0.55 with whole sites held out, against 0.34 for the use-type baseline and 0.16 for the majority class. Part of the first drop is built into the data, because all weeks of a building share its label. Per-site scores ranged from 0.05 to 0.86.
+  Raymand et al. (2023) classified buildings of the Building Data Genome Project 2 (BDG2) into Low, Medium and High electricity-consumption classes from smart-meter features. With a random 20% test split of buildings, they reported a test weighted F1 of 0.604 for a Random Forest and 0.622 for their best pipeline. We reproduced this task on 1,470 BDG2 buildings at 18 sites with 54 to 66 scale-free load-shape features, which by construction cannot encode absolute consumption or floor area; the unpublished class cutoffs were set at cohort terciles. Under the paper's protocol, four tree ensembles scored 0.595 to 0.607 (standard deviation 0.013 to 0.019 over five splits), in the same band as the paper; Random Forest scored 0.604 ± 0.015. Three leakage-free modifications did not raise the score above 0.604, so the paper's 0.622 was not exceeded. We then evaluated the classifiers under a ladder of stricter protocols on a 30,000-row sample of the 100,000-row building-week table, with majority-class and use-type-only baselines and building-level 95% bootstrap intervals. Building-level weighted F1 was 0.73 to 0.77 with random rows, 0.59 with whole buildings held out and 0.53 to 0.55 with whole sites held out, against 0.34 for the use-type baseline and 0.16 for the majority class. Part of the first drop is built into the data, because all weeks of a building share its label. Per-site scores ranged from 0.05 to 0.86. The work followed DevOps practice: version control with Git, command-line scripts, Docker containers and automated checks with GitHub Actions on every push.
 keywords:
   - Building Data Genome Project 2
   - building performance class
@@ -382,6 +382,8 @@ The base paper's unit of analysis is the building and its test set is a random 2
 
 We reproduced the performance-class classification of @raymand2023 on BDG2 with transparent, scale-free load-shape features that cannot encode consumption level or floor area. With the paper's random building split, four tree ensembles scored 0.595 to 0.607 weighted F1, in the same band as the paper's 0.604 to 0.622. A pre-specified, leakage-free attempt to improve on the paper did not succeed. We argue that substantially higher scores on this label require inputs built from its own ingredients. A ladder of stricter protocols showed that building-level weighted F1 falls from 0.73 to 0.77 with random rows to 0.59 with unseen buildings, and to 0.53 to 0.55 with unseen sites. The scores stay well above a use-type-only baseline (0.34) and a majority-class baseline (0.16). The step to unseen sites was small on average and not firmly separable from noise, but per-site results ranged from 0.05 to 0.86. To our knowledge, within the searches described above, no prior study has evaluated BDG2 performance-class classification with whole sites held out. Future work could repeat P3 over several seeds and with paired intervals, add the paper's pattern-based features, and test whether a few labelled buildings at a new site can correct failures such as Gator's.
 
+The study was carried out with DevOps practice: scripted command-line steps, version control on GitHub, two Docker containers started with Docker Compose, and GitHub Actions workflows that test, build and publish the work on every push. This made the results repeatable and the application runnable on another machine.
+
 # Reproducibility and software availability
 
 All code, tests and result files are in the repository <https://github.com/MuhammadTalhaZafar10/devproj>. The data are the public BDG2 files (`electricity.csv`, `metadata.csv`, `weather.csv`) from the Kaggle distribution of @miller2020. They are fetched with `python -m backend.scripts.fetch_data` and are not redistributed. From the repository root, the results are regenerated with these commands, in this order:
@@ -405,7 +407,7 @@ Seeds are as follows:
 
 Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, numpy 2.4.6 and pandas 3.1.1. Hardware: 4 CPU cores, 6 GB memory, no GPU.
 
-The test suite includes the scale-invariance test of Section 4.1; 46 backend tests and 6 frontend tests passed locally. A Flask API (`/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`) serves the model; `/predict` accepts 168 hourly readings or the 54 features and returns HTTP 503 when no trained model is present. An Angular page shows the stored results and, when the API is reachable, classifies a submitted week. On 30 held-out single weeks the API returned the correct class 14 times (47%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
+The test suite includes the scale-invariance test of Section 4.1; 48 backend tests and 12 frontend tests passed locally. A Flask API (`/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`) serves the model; `/predict` accepts 168 hourly readings or the 54 features and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. An Angular page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a comma-separated values (CSV) file, showing those reasons in plain language. On 30 held-out single weeks the API returned the correct class 14 times (47%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
 
 ## Containerised deployment and continuous integration
 
@@ -438,6 +440,7 @@ The Compose file starts the frontend only after the backend reports healthy. The
 | Docker workflow on pull request 15 | GitHub-hosted runner (run 48704658390) | Passed in 54 s, of which the image build took 39 s |
 | Docker workflow on the main branch | GitHub-hosted runner (run 48704846653, commit `488e9e7`) | Passed |
 | Test workflow and page deployment, same commit | GitHub-hosted runner | Both passed |
+| All three workflows after the upload, site chart and explanation features were added | GitHub-hosted runner (commit `32a87fb`) | All passed |
 
 ![Figure 11. The application served by the Docker containers after the "Classify this week" button was pressed: the page reports that the backend is running, and the model's prediction (Low, 99%) matches the class computed from the building's consumption per square metre.](figures/fig11_docker_run.png){width=85%}
 
@@ -454,6 +457,27 @@ The Compose file starts the frontend only after the backend reports healthy. The
 | LightGBM needs a system library that the slim Python image lacks (handled in advance) | The library (`libgomp1`) is installed in the backend image |
 
 **What this does and does not show.** A passing workflow shows that the two images build on a clean machine, that the containers start, and that the smoke-test requests succeed. It does not show that the model is accurate (Section 5 does that), that the system is ready for production use, or that it is publicly deployed: the containers run only on the developer's machine and, briefly, on the CI runner. There is no continuous deployment of the backend. The public GitHub Pages site serves the static results; its live classification works only when a backend is running locally.
+
+## DevOps practices: how they were used and how they helped
+
+DevOps practice means that building, testing and releasing software are scripted and repeated automatically, not done by hand. Table 11 summarises which practices were used in this study and what each one contributed.
+
+**Table 11.** DevOps tools, their use in this study and their contribution.
+
+| Tool or practice | How it was used | How it helped |
+|:--|:--|:--|
+| Command-line interface (CLI) | Data preparation, training, tests, figures, the paper build and the containers are all run as terminal commands, for example `python -m backend.scripts.run_cls_reproduction`, `pytest`, `npm run build` and `docker compose up` | Every result can be regenerated by repeating the listed commands, with no manual notebook steps |
+| Git | One repository at the project root holds the code, results, deployment files and paper; each change is a commit | Changes are traceable and reversible; the earlier version of the project was kept on an archive branch when it was replaced |
+| GitHub and pull requests | The container work was developed on a separate branch and merged through pull request 15 after its checks passed | The main branch and the public page were not at risk while the container build was still unproven |
+| Docker | The backend and frontend are each built into an image with fixed software versions | Another machine with Docker can run the application without installing Python or Node.js, using the same versions that were tested |
+| Docker Compose | One file describes both containers and starts the frontend only after the backend is healthy | A single command replaces two terminals and a manual start order |
+| GitHub Actions | Three workflows run automatically: tests and frontend build; container build with smoke tests; publication of the static page | Each push is checked on a clean machine, so a change that only works on the developer's computer is noticed; the public page updates without manual copying |
+
+**An example of the cycle.** The CSV upload, the site chart and the prediction explanations were added after the first deployment. They were written with new tests, run and checked in the rebuilt containers on the development machine (Figure 12), committed and pushed. The three workflows then rebuilt and tested the application on GitHub's machines and republished the page.
+
+![Figure 12. The containerised application after the later additions: a user's own CSV file with one week of readings is classified, and the features that moved the result are listed in plain language.](figures/fig12_upload.png){width=85%}
+
+**What automation did not catch.** A later manual test found that the containerised backend rejected requests coming from the public GitHub Pages site, because that address was missing from the list of allowed origins. All workflows had passed, since the smoke tests call the backend from the same machine. The setting was corrected in the backend image. The frontend unit tests are also run locally only; the test workflow builds the frontend but does not run them.
 
 # Declarations
 
