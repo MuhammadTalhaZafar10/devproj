@@ -1,3 +1,4 @@
+import { ExplanationComponent } from './explanation.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
@@ -55,7 +56,7 @@ function numberValidator(range?: [number, number]): ValidatorFn {
 @Component({
   selector: 'app-feature-form',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ExplanationComponent],
   templateUrl: './feature-form.component.html',
 })
 export class FeatureFormComponent implements OnInit {

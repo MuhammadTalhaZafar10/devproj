@@ -75,4 +75,7 @@
       }
     </div>
   </div>
+  @if (prediction(); as p) {
+    <app-explanation [prediction]="p" />
+  }
 </section>

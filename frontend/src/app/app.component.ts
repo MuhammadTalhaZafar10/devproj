@@ -3,6 +3,8 @@ import { DecimalPipe } from '@angular/common';
 import { PredictionApiService } from './prediction-api.service';
 import { TracePanelComponent } from './trace-panel.component';
 import { FeatureFormComponent } from './feature-form.component';
+import { SiteChartComponent } from './site-chart.component';
+import { UploadComponent } from './upload.component';
 import { Example, Health, ModelRow, Novelty, Results } from './models';
 
 const PLOT = { w: 640, left: 150, right: 24, min: 0.45, max: 0.75 };
@@ -10,7 +12,7 @@ const PLOT = { w: 640, left: 150, right: 24, min: 0.45, max: 0.75 };
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [DecimalPipe, TracePanelComponent, FeatureFormComponent],
+  imports: [DecimalPipe, TracePanelComponent, FeatureFormComponent, SiteChartComponent, UploadComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {

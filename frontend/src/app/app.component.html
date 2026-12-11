@@ -35,6 +35,8 @@
 
 <main class="wrap">
   @if (results(); as r) {
+    <app-upload [examples]="examples()" />
+
     <section aria-labelledby="repro">
       <h2 id="repro">Reproduction: paper against ours</h2>
       <p class="lede">
@@ -188,7 +190,9 @@
           confidence intervals over buildings. Gradient Boosting is left out here because it is too slow for this many folds.
         </p>
         @if (n.per_site?.length) {
-          <h3 class="sub">Site by site, with that site held out</h3>
+          <app-site-chart [sites]="n.per_site!" />
+          <details class="as-table">
+          <summary>Show the same numbers as a table</summary>
           <div class="table-scroll">
             <table>
               <caption class="sr-only">Weighted F1 for each held-out site, model against use-type baseline</caption>
@@ -212,6 +216,7 @@
               </tbody>
             </table>
           </div>
+          </details>
         }
         @if (n.notes?.length) {
           <ul class="notes small">@for (note of n.notes; track note) { <li>{{ note }}</li> }</ul>

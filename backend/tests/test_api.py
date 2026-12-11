@@ -79,6 +79,26 @@ def test_predict_from_flat_feature_payload_like_the_lab_manual(client, bundle):
     assert r.status_code == 400 and r.get_json()["extra"] == ["not_a_feature"]
 
 
+def test_prediction_comes_with_its_reasons(client, bundle):
+    body = client.post("/predict", json={"hourly_kwh": _week()}).get_json()
+    why = body["explanation"]
+    assert len(why) == 6
+    assert all(item["feature"] in bundle[1]["features"] for item in why)
+    sizes = [abs(item["impact"]) for item in why]
+    assert sizes == sorted(sizes, reverse=True)
+    assert all(set(item) == {"feature", "value", "typical", "impact"} for item in why)
+
+
+def test_a_model_without_contributions_still_predicts(bundle):
+    from sklearn.dummy import DummyClassifier
+
+    names = bundle[1]["features"]
+    dummy = DummyClassifier(strategy="prior").fit(np.zeros((3, len(names))), [0, 1, 2])
+    c = create_app(model=dummy, schema=bundle[1]).test_client()
+    body = c.post("/predict", json={n: 0.5 for n in names}).get_json()
+    assert body["prediction"] in CLASSES and body["explanation"] == []
+
+
 @pytest.mark.parametrize("payload", [
     {"hourly_kwh": [1.0] * 10},
     {"hourly_kwh": [0.0] * 168},

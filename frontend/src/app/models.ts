@@ -58,10 +58,19 @@ export interface Example {
   air_temperature: number[];
 }
 
+export interface Reason {
+  feature: string;
+  value: number;
+  typical: number | null;
+  /** Above 0: pushed towards the predicted class. Below 0: pushed against it. */
+  impact: number;
+}
+
 export interface Prediction {
   prediction: ClassName;
   probabilities: Record<ClassName, number>;
   model: string;
+  explanation?: Reason[];
 }
 
 export interface Health {

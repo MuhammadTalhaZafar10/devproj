@@ -85,6 +85,35 @@ def features_from_hourly(
     return feats, None
 
 
+def explain(model: Any, frame: pd.DataFrame, class_index: int, schema: dict, top: int = 6) -> list[dict]:
+    """The features that moved this prediction most, from LightGBM's per-feature contributions.
+
+    ``impact`` > 0 pushed the model towards the predicted class, < 0 pushed away from it. This describes
+    what the model relied on, not what causes a building to use more. Models without contributions
+    return an empty list.
+    """
+    names: list[str] = schema["features"]
+    try:
+        contrib = np.asarray(model.predict(frame, pred_contrib=True), dtype=float)
+        width = len(names) + 1  # one column per feature plus the bias term, per class
+        if contrib.ndim != 2 or contrib.shape[1] != width * len(schema["classes"]):
+            return []
+    except Exception:
+        return []
+    row = contrib[0, class_index * width : class_index * width + len(names)]
+    typical = schema.get("defaults", {})
+    out = []
+    for i in np.argsort(-np.abs(row), kind="stable")[:top]:
+        name = names[i]
+        out.append({
+            "feature": name,
+            "value": round(float(frame.iloc[0][name]), 4),
+            "typical": round(float(typical[name]), 4) if name in typical else None,
+            "impact": round(float(row[i]), 4),
+        })
+    return out
+
+
 def create_app(model: Any = None, schema: dict | None = None) -> Flask:
     app = Flask(__name__)
     origins = {o.strip() for o in os.getenv("CORS_ORIGINS", DEFAULT_ORIGINS).split(",") if o.strip()}
@@ -200,6 +229,7 @@ def create_app(model: Any = None, schema: dict | None = None) -> Flask:
         return jsonify({
             "prediction": classes[idx],
             "probabilities": {c: round(float(p), 4) for c, p in zip(classes, proba)},
+            "explanation": explain(model, frame, idx, schema),
             "task": "classification",
             "inference_mode": "model",
             "model": schema.get("model"),

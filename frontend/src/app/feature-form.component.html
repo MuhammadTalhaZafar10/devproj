@@ -59,6 +59,7 @@
             Medium {{ pct(p.probabilities['Medium']) }} ·
             High {{ pct(p.probabilities['High']) }}
           </p>
+          <app-explanation [prediction]="p" />
         </div>
       }
       @if (errorText()) {

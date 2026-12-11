@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ExplanationComponent } from './explanation.component';
 import { PredictionApiService } from './prediction-api.service';
 import { ClassName, Example, Prediction } from './models';
 
@@ -10,6 +11,7 @@ const PAD = { l: 44, r: 8, t: 10, b: 24 };
 @Component({
   selector: 'app-trace-panel',
   standalone: true,
+  imports: [ExplanationComponent],
   templateUrl: './trace-panel.component.html',
 })
 export class TracePanelComponent {
