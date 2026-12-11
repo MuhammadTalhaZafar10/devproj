@@ -1,0 +1,15 @@
+# Public hosting for the API on Render's free plan (Render reads this file).
+# The free service sleeps after 15 minutes without traffic; the first request then takes about a minute.
+services:
+  - type: web
+    name: bdg2-classifier-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: CORS_ORIGINS
+        value: https://muhammadtalhazafar10.github.io,http://localhost:4200
