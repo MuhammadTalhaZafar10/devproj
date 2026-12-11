@@ -60,3 +60,11 @@ bdg2-frontend   frontend   Up 47 seconds             0.0.0.0:4200->4200/tcp, [::
 2. GitHub rejected the first push of the workflow file because the access token lacked the Workflows permission: a token with that permission was issued.
 3. The model file was git-ignored, so an image built from the repository would have had no model: the 1.4 MB file was committed.
 4. Handled in advance: Flask listens only on loopback by default (the container uses gunicorn on all interfaces), and LightGBM needs `libgomp1`, which `python:3.11-slim` lacks.
+
+## GitHub repository and CI result (screenshots)
+
+![The GitHub repository](3_github_repository.png)
+
+![GitHub Actions: tests, Docker build and Pages deployment all passing](4_github_actions_results.png)
+
+The CI run also uploads the Angular build as a downloadable artifact named `angular-build`.
