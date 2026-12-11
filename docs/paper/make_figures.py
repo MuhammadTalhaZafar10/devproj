@@ -42,8 +42,15 @@ PAPER_RF_TEST, PAPER_BEST = 0.604, 0.622
 PAPER_CV = R["paper"]["fig6a_f1_performance_class"]
 
 
+LATEX_FIGS = ROOT / "docs" / "paper" / "latex" / "figures"
+
+
 def save(fig, name):
     fig.savefig(OUT / f"{name}.png")
+    # The LaTeX paper uses vector charts; its diagrams are drawn in main.tex itself.
+    if name not in ("fig1_pipeline", "fig10_deployment"):
+        LATEX_FIGS.mkdir(parents=True, exist_ok=True)
+        fig.savefig(LATEX_FIGS / f"{name}.pdf")
     plt.close(fig)
     print("wrote", name)
 
@@ -92,9 +99,9 @@ def eui():
     bins = np.logspace(np.log10(A.eui_kwh_m2_yr.min()), np.log10(A.eui_kwh_m2_yr.max()), 55)
     for cls, col in (("Low", LOW), ("Medium", MED), ("High", HIGH)):
         ax.hist(A.loc[A.performance_class == cls, "eui_kwh_m2_yr"], bins=bins, color=col, alpha=0.9, label=cls)
-    for c in cuts:
+    for c, side, label in zip(cuts, ("right", "left"), (f"{cuts[0]:.0f} ", f" {cuts[1]:.0f}")):
         ax.axvline(c, color=INK, ls="--", lw=1)
-        ax.text(c, ax.get_ylim()[1] * 0.97, f" {c:.0f}", va="top", fontsize=9)
+        ax.text(c, ax.get_ylim()[1] * 0.97, label, ha=side, va="top", fontsize=9)
     ax.set_xscale("log"); ax.set_xlabel("Mean electricity use (kWh per m$^2$ per year, log scale)")
     ax.set_ylabel("Buildings"); ax.legend(frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0.0, 1.12))
     save(fig, "fig2_label_distribution")

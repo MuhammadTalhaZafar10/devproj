@@ -24,7 +24,7 @@ Research and teaching prototype. It is not an energy audit and must not drive in
 | `backend/scripts/run_cls_novelty.py` | Novelty: random rows vs whole buildings vs whole sites |
 | `backend/app.py` | Flask API (`/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`) |
 | `frontend/` | Angular 19 page: live classifier with a "Why this answer?" panel, CSV upload for your own week of readings, paper-vs-ours table, split comparison and a site-by-site chart |
-| `docs/paper/` | The research paper: `paper.pdf` (built from `paper.md` + `references.bib`), `paper.tex`, twelve figures, and `make_figures.py` / `build_paper.sh` |
+| `docs/paper/` | The research paper: `paper.pdf` in IEEE conference format, built from `latex/main.tex` with `build_paper.sh`; `make_figures.py` draws the charts. `paper.md` is the earlier Markdown draft |
 | `reports/` | `classification_results.json`, `cls_novelty_results.json`, `cls_improvement.json`, `cls_site_diagnosis.json`, `cls_examples.json` |
 | `backend/ml/`, `reports/reproduction_metrics.*` | Earlier hourly-forecasting (regression) reproduction of Xie and Tummala (2025) |
 
