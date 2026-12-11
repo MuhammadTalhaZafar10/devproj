@@ -9,6 +9,11 @@ estimation of buildings' characteristics employing electrical and chilled water 
 Pipeline optimization.* Energy and Buildings 295, 113327. https://doi.org/10.1016/j.enbuild.2023.113327
 
 Deployed page: https://muhammadtalhazafar10.github.io/devproj/
+Repository: https://github.com/MuhammadTalhaZafar10/devproj
+
+Research and teaching prototype. It is not an energy audit and must not drive investment or compliance decisions.
+
+**Versions:** Python 3.11 or newer (CI uses 3.12), Node 20 or newer (the Docker build uses Node 22), Angular 19.
 
 ## What is in the repo
 

@@ -1,5 +1,10 @@
-This folder stores backend inference artifacts that are safe to commit.
+# Model files
 
-- `feature_schema.json` is derived from the repository dataset archive (`BDG2_final_100k.zip`).
-- No trained deployable model artifact is currently committed.
-- If you add a validated trained model (for example `model.joblib`), the API will load it automatically.
+| File | Committed | What it is |
+|---|---|---|
+| `cls_model.joblib` | yes | The served LightGBM classifier (54 features, 1.4 MB). The API and the Docker image load it |
+| `cls_schema.json` | yes | Feature names, classes, typical values and ranges |
+| `model_bundle.joblib` | no | Same model in the lab-manual layout (`pipeline`, `features`, `task`, `model_version`); create it with `python -m backend.scripts.export_bundle` |
+| `feature_schema.json` | yes | Left over from the earlier 300-feature demo; the current API does not use it |
+
+To retrain: `python -m backend.scripts.run_cls_reproduction --rebuild`. Without `cls_model.joblib`, `/predict` answers 503.

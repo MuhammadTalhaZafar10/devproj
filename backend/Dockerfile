@@ -23,6 +23,7 @@ EXPOSE 5000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=5 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"
 
-# The browser reaches this API through the frontend's /api proxy or directly at localhost:5000.
-ENV CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
+# The browser reaches this API through the frontend's /api proxy, or directly from the GitHub Pages site
+# when this container runs on the viewer's own computer.
+ENV CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200,https://muhammadtalhazafar10.github.io
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "backend.app:app"]

@@ -26,9 +26,12 @@ from the paper. LightGBM and XGBoost are not. The served model is LightGBM train
 the 100k table. `backend/models/model_bundle.joblib` follows the lab manual layout
 (`pipeline`, `features`, `task`, `model_version`).
 
-## Files that are not committed
-`data/raw/` and `data/processed/` (regenerate with the scripts in the README) and `backend/models/*.joblib`
-(generate with `run_cls_reproduction` then `export_bundle`). CI therefore tests the API with a small in-test model.
+## What is and is not committed
+Committed: `backend/models/cls_model.joblib` (the served model, 1.4 MB, trained on public data) and
+`cls_schema.json`, so the Docker image works without a training step.
+Not committed: `data/raw/` and `data/processed/` (regenerate with the scripts in the README) and
+`model_bundle.joblib` (generate with `export_bundle`). The unit tests build a small in-test model; the Docker
+workflow tests the committed one.
 
 ## Limits and ethics
 - Research and teaching prototype. It is not an energy audit and must not drive investment or compliance decisions.

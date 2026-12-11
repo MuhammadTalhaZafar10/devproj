@@ -108,7 +108,8 @@ row-level whole-building score: one week is a noisy sample.
 Angular 19 page on GitHub Pages: static JSON for all results, live classification when the backend is reachable
 (address set in `frontend/public/config.json`). GitHub Pages cannot run Flask.
 
-Tests: 46 backend tests and 6 frontend tests pass locally; CI runs the backend tests and the Angular build.
+Tests: 46 backend tests and 6 frontend tests pass locally; CI runs the backend tests and the Angular build, and a
+second workflow builds both Docker images, starts them with Compose and smoke-tests the API. See `docs/lab13/`.
 
 ## 7. Limitations
 - Cohort, features and class cutoffs differ from the paper's; comparison is indicative.
