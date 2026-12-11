@@ -42,3 +42,4 @@ reports/figures/*.png
 frontend/.angular/
 !docs/paper/paper.pdf
 docs/paper/paper.html
+!backend/models/cls_model.joblib

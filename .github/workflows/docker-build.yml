@@ -1,0 +1,69 @@
+name: Full Stack Docker Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Build Angular and Flask images, start them, smoke-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate the Compose file
+        run: docker compose config --quiet
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start the stack
+        run: docker compose up -d
+
+      - name: Wait for the backend to report healthy
+        run: |
+          for i in $(seq 1 40); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' bdg2-backend 2>/dev/null || echo starting)
+            echo "attempt $i: backend health = $status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 3
+          done
+          echo "backend did not become healthy" && exit 1
+
+      - name: Smoke-test the API and the frontend
+        run: |
+          set -e
+          echo "--- backend /health (direct)";           curl -fsS http://localhost:5000/health | tee /tmp/health.json
+          grep -q '"inference_mode":"model"' /tmp/health.json
+          echo; echo "--- backend /predict (direct)";    curl -fsS -X POST http://localhost:5000/predict \
+                                                          -H 'Content-Type: application/json' \
+                                                          --data-binary @backend/test_payload.json | tee /tmp/predict.json
+          grep -q '"prediction"' /tmp/predict.json
+          echo; echo "--- backend /results";            curl -fsS http://localhost:5000/results | head -c 200
+          echo; echo "--- frontend index (nginx)";       curl -fsS http://localhost:4200/ | grep -q '<app-root'
+          echo "frontend serves the Angular app"
+          echo "--- frontend -> backend through the /api proxy"
+          curl -fsS http://localhost:4200/api/health | grep -q '"status":"ok"'
+          echo "proxy reaches the backend"
+
+      - name: Show container status
+        if: always()
+        run: docker compose ps
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down
