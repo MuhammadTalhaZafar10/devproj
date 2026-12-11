@@ -44,3 +44,19 @@ bdg2-frontend   frontend   Up 47 seconds             0.0.0.0:4200->4200/tcp, [::
 ## Screenshots
 - ![Application served by the containers](1_app_running_in_docker.png)
 - ![Prediction returned through the API](2_prediction_through_api.png)
+
+## GitHub Actions results
+
+| Run | Commit | Result |
+|---|---|---|
+| [Full Stack Docker Build, pull request #15](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/48704658390) | `69a0bee` | Passed in 54 s (image build 39 s). Backend healthy on the first check; `/health`, `/predict`, frontend page and `/api` proxy all passed |
+| [Full Stack Docker Build, `main`](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/48704846653) | `488e9e7` | Passed |
+| [CI (backend tests + Angular build), `main`](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/48704846601) | `488e9e7` | Passed |
+| [Deploy to GitHub Pages, `main`](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/48704846606) | `488e9e7` | Passed |
+
+## Issues met and how they were resolved
+
+1. No running Docker engine on the development machine: Docker Desktop was installed and started.
+2. GitHub rejected the first push of the workflow file because the access token lacked the Workflows permission: a token with that permission was issued.
+3. The model file was git-ignored, so an image built from the repository would have had no model: the 1.4 MB file was committed.
+4. Handled in advance: Flask listens only on loopback by default (the container uses gunicorn on all interfaces), and LightGBM needs `libgomp1`, which `python:3.11-slim` lacks.

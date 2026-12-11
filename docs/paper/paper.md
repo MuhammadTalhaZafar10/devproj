@@ -407,6 +407,54 @@ Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, nump
 
 The test suite includes the scale-invariance test of Section 4.1; 46 backend tests and 6 frontend tests passed locally. A Flask API (`/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`) serves the model; `/predict` accepts 168 hourly readings or the 54 features and returns HTTP 503 when no trained model is present. An Angular page shows the stored results and, when the API is reachable, classifies a submitted week. On 30 held-out single weeks the API returned the correct class 14 times (47%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
 
+## Containerised deployment and continuous integration
+
+The study's software was packaged so that it can be built and run on another machine without installing its Python or Node.js dependencies by hand. This subsection describes the architecture, the container configuration, the continuous integration (CI) workflows and the evidence that they work.
+
+**Architecture.** The application has two parts that communicate over a JSON application programming interface (API): an Angular single-page application and a Flask service that loads the trained LightGBM model. Figure 10 shows how they are deployed. The browser talks only to the frontend container; requests under `/api/` are forwarded by the web server to the backend over the network that Docker Compose creates. This was necessary because the browser runs on the host computer and cannot resolve the Compose service name of the backend.
+
+![Figure 10. Deployment architecture. Top: the two containers started by Docker Compose; the web server in the frontend container serves the built Angular application and forwards `/api/` requests to the Flask service in the backend container. Bottom: the three GitHub Actions workflows triggered from the single repository; the GitHub Pages workflow runs on pushes to the main branch (or when started by hand), not on pull requests, and publishes a static page without a backend.](figures/fig10_deployment.png){width=95%}
+
+**Table 8.** Containers and technologies.
+
+| Component | Base image | Main software | Port | Notes |
+|:--|:--|:--|:--|:--|
+| Backend | `python:3.11-slim` | Flask 3.1.3, gunicorn 23.0.0, LightGBM 4.7.0, scikit-learn 1.9.1 | 5000 | Runs as a non-root user; has a health check; image 718 MB |
+| Frontend | `node:22-alpine` (build), `nginx:1.27-alpine` (run) | Angular 19, nginx | 4200 | Two-stage build; only the compiled files reach the final image of 74 MB |
+
+The Compose file starts the frontend only after the backend reports healthy. The backend's build context is defined by a whitelist ignore file, so datasets, notebooks, documents and virtual environments cannot enter the image. The served model file (1.4 MB, trained on public data) is stored in the repository so that the image works without a training step; the training data are not included. The stack is started with `docker compose up --build` and stopped with `docker compose down`.
+
+**Continuous integration.** The repository, <https://github.com/MuhammadTalhaZafar10/devproj>, has three GitHub Actions workflows. `ci.yml` runs the backend tests and builds the Angular application. `docker-build.yml` runs on every push and pull request to the main branch: it validates the Compose file, builds both images, starts the containers, waits for the backend health check, and then requests the health endpoint, a prediction, the stored results, the frontend page and the health endpoint through the frontend proxy, failing if any request fails. `pages.yml` publishes the static page to GitHub Pages.
+
+**Verification.** Table 9 lists the evidence. Figure 11 shows the page served by the containers on the development machine after a prediction request.
+
+**Table 9.** Verification of the containerised deployment.
+
+| Check | Where | Result |
+|:--|:--|:--|
+| Build both images | Development machine (Docker Engine 29.10.1, Compose 5.8.1) | Succeeded in 4 min 50 s |
+| Containers running | Development machine, `docker compose ps` | Both up; backend healthy |
+| Prediction through the frontend proxy | Development machine | HTTP 200; class Low with probability 0.994 for a test record whose class is Low |
+| Docker workflow on pull request 15 | GitHub-hosted runner (run 48704658390) | Passed in 54 s, of which the image build took 39 s |
+| Docker workflow on the main branch | GitHub-hosted runner (run 48704846653, commit `488e9e7`) | Passed |
+| Test workflow and page deployment, same commit | GitHub-hosted runner | Both passed |
+
+![Figure 11. The application served by the Docker containers after the "Classify this week" button was pressed: the page reports that the backend is running, and the model's prediction (Low, 99%) matches the class computed from the building's consumption per square metre.](figures/fig11_docker_run.png){width=85%}
+
+**Issues met and how they were resolved.** Table 10 records the problems found while preparing the deployment, and the design points that were handled in advance.
+
+**Table 10.** Deployment issues and resolutions.
+
+| Issue | Resolution |
+|:--|:--|
+| The development machine initially had no running Docker engine | Docker Desktop was installed and started before the local verification |
+| The access token used for pushing was not permitted to create workflow files, so the first push was rejected | A token with permission to write workflows was issued |
+| The trained model file was excluded from version control, so an image built from the repository would have had no model | The 1.4 MB model file was added to the repository |
+| By default the Flask service listens only on the local interface, which is unreachable from outside a container (handled in advance) | The container runs the service with gunicorn bound to all interfaces |
+| LightGBM needs a system library that the slim Python image lacks (handled in advance) | The library (`libgomp1`) is installed in the backend image |
+
+**What this does and does not show.** A passing workflow shows that the two images build on a clean machine, that the containers start, and that the smoke-test requests succeed. It does not show that the model is accurate (Section 5 does that), that the system is ready for production use, or that it is publicly deployed: the containers run only on the developer's machine and, briefly, on the CI runner. There is no continuous deployment of the backend. The public GitHub Pages site serves the static results; its live classification works only when a backend is running locally.
+
 # Declarations
 
 **Declaration of AI assistance.** The code and the manuscript text were prepared with AI assistance (Claude models, Anthropic) under the authors' direction. All content, including every number, citation and statement, must be checked by the authors, who take responsibility for it.

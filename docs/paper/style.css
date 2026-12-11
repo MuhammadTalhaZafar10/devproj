@@ -39,3 +39,6 @@ div#refs .csl-entry { margin-bottom: 4pt; padding-left: 14pt; text-indent: -14pt
 .footnotes { font-size: 8.6pt; }
 math { font-size: 1.02em; }
 hr { border: 0; border-top: 0.6pt solid #888; margin: 10pt 0; }
+
+/* keep a table caption on the same page as its table */
+p:has(+ table) { break-after: avoid; }
