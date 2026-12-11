@@ -101,7 +101,7 @@ export class UploadComponent {
         this.busy.set(false);
         this.problem.set(
           e.status === 0
-            ? "The backend isn't running. Start it with docker compose up -d, then choose the file again."
+            ? "Can't reach the backend. Start it with docker compose up -d. On the public website, also allow this site to use apps on your device, then choose the file again."
             : (e.error?.error ?? 'The API rejected this file.'),
         );
       },

@@ -67,8 +67,8 @@
       @switch (status()) {
         @case ('offline') {
           <p class="notice">
-            The backend isn't running. Start it with <code>python -m backend.app</code>, then try again.
-            The class on the left is the stored ground truth.
+            Can't reach the backend. Start it with <code>docker compose up -d</code>. On the public website, also allow
+            this site to use apps on your device (icon left of the address bar, then Site settings), and reload.
           </p>
         }
         @case ('error') { <p class="notice">{{ errorText() }}</p> }
