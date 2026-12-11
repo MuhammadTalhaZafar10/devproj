@@ -21,4 +21,4 @@
 
 ## Time and size
 - `run_cls_reproduction` took about 85 minutes on 4 cores while other jobs ran (Gradient Boosting on 80,000 rows alone took 13 to 16 minutes per split).
-- `data/processed/` is about 65 MB and `data/raw` links to a 700 MB download.
+- `data/processed/` is about 65 MB and `data/raw` links into a Kaggle cache of about 700 MB once unpacked.

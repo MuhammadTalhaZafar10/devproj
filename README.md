@@ -1,8 +1,8 @@
 # BDG2 building classification: reproducing Raymand et al. (2023)
 
 Classifies buildings from the **Building Data Genome Project 2** into Low / Medium / High
-electricity performance classes from the shape of their hourly consumption, then measures how much
-the usual validation shortcuts inflate the score.
+electricity performance classes from the shape of their hourly consumption, then measures how the
+score changes as validation gets stricter.
 
 **Base paper:** Raymand, Najafi, Haghighat Mamaghani, Moazami, Rinaldi (2023). *Machine learning-based
 estimation of buildings' characteristics employing electrical and chilled water consumption data:
@@ -24,8 +24,8 @@ Research and teaching prototype. It is not an energy audit and must not drive in
 | `backend/scripts/run_cls_novelty.py` | Novelty: random rows vs whole buildings vs whole sites |
 | `backend/app.py` | Flask API (`/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`) |
 | `frontend/` | Angular 19 page: live classifier with a "Why this answer?" panel, CSV upload for your own week of readings, paper-vs-ours table, split comparison and a site-by-site chart |
-| `docs/paper/` | The research paper: `paper.pdf` (built from `paper.md` + `references.bib`), `paper.tex`, nine figures, and `make_figures.py` / `build_paper.sh` |
-| `reports/` | `classification_results.json`, `cls_novelty_results.json`, `cls_examples.json` |
+| `docs/paper/` | The research paper: `paper.pdf` (built from `paper.md` + `references.bib`), `paper.tex`, twelve figures, and `make_figures.py` / `build_paper.sh` |
+| `reports/` | `classification_results.json`, `cls_novelty_results.json`, `cls_improvement.json`, `cls_site_diagnosis.json`, `cls_examples.json` |
 | `backend/ml/`, `reports/reproduction_metrics.*` | Earlier hourly-forecasting (regression) reproduction of Xie and Tummala (2025) |
 
 ## Data
@@ -47,6 +47,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt
 python -m backend.scripts.fetch_data                 # BDG2 from Kaggle (about 260 MB)
 python -m backend.scripts.run_cls_reproduction --rebuild
+python -m backend.scripts.export_bundle              # adds typical values the page needs; writes the lab bundle
 python -m backend.scripts.run_cls_novelty
 python -m backend.scripts.sync_frontend_data         # copies result files into frontend/public
 pytest backend/tests -q
@@ -83,4 +84,6 @@ prove model accuracy, production readiness, a public deployment or continuous de
 
 - Not the paper's 374 features or its exact cohort (1,494 buildings), so compare sizes, not decimals.
 - Gradient Boosting uses scikit-learn defaults: the paper does not list its tuned values.
-- GitHub Pages is static, so the live classifier needs the Flask API running locally.
+- GitHub Pages is static, so the live classifier there needs the API running on your own computer (`docker compose up -d`,
+  then allow the site to use apps on your device). `render.yaml` is for optional public hosting on Render. The backend
+  container reads `PORT` (default 5000) and `WEB_CONCURRENCY` (default 2).

@@ -101,7 +101,9 @@ per fold), and the experiment does not separate them. Single seed for P1, P1b an
 
 ## 6. System
 Flask API (`backend/app.py`): `/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`. `/predict`
-takes 168 hourly readings, or the 54 features as a flat object. Without a trained artifact it answers 503; there is
+takes 168 hourly readings, or the 54 features as a flat object, and returns the class, the probabilities and an
+`explanation` list of the six features that moved the result most. The page adds CSV upload, a per-site bar chart and
+a "Why this answer?" panel. Without a trained artifact it answers 503; there is
 no fake fallback. On 30 held-out single weeks the live API was right 14 times (47 %), consistent with the 0.55
 row-level whole-building score: one week is a noisy sample.
 

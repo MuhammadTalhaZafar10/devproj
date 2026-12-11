@@ -110,27 +110,28 @@ on BDG2 and evaluating it on unseen buildings and unseen sites}
 \begin{abstract}
 Raymand et al.~(2023) classified buildings of the Building Data Genome
 Project 2 (BDG2) into Low, Medium and High electricity-consumption
-classes from smart-meter features. With a random 20\% test split of
-buildings, they reported a test weighted F1 of 0.604 for a Random Forest
-and 0.622 for their best pipeline. We reproduced this task on 1,470 BDG2
-buildings at 18 sites with 54 to 66 scale-free load-shape features,
-which by construction cannot encode absolute consumption or floor area;
-the unpublished class cutoffs were set at cohort terciles. Under the
-paper's protocol, four tree ensembles scored 0.595 to 0.607 (standard
-deviation 0.013 to 0.019 over five splits), in the same band as the
-paper; Random Forest scored 0.604 ± 0.015. Three leakage-free
-modifications did not raise the score above 0.604, so the paper's 0.622
-was not exceeded. We then evaluated the classifiers under a ladder of
-stricter protocols on a 30,000-row sample of the 100,000-row
-building-week table, with majority-class and use-type-only baselines and
-building-level 95\% bootstrap intervals. Building-level weighted F1 was
-0.73 to 0.77 with random rows, 0.59 with whole buildings held out and
-0.53 to 0.55 with whole sites held out, against 0.34 for the use-type
-baseline and 0.16 for the majority class. Part of the first drop is
-built into the data, because all weeks of a building share its label.
-Per-site scores ranged from 0.05 to 0.86. The work followed DevOps
-practice: version control with Git, command-line scripts, Docker
-containers and automated checks with GitHub Actions on every push.
+classes from smart-meter features. On a held-out 20\% of buildings, they
+reported a test weighted F1 of 0.604 for a Random Forest and 0.622 for
+their best pipeline. We reproduced this task on 1,470 BDG2 buildings at
+18 sites with 54 to 66 scale-free load-shape features, which by
+construction cannot encode absolute consumption or floor area; the
+unpublished class cutoffs were set at cohort terciles. Under the paper's
+protocol, four tree ensembles scored 0.595 to 0.607 (standard deviation
+0.013 to 0.019 over five splits), in the same band as the paper; Random
+Forest scored 0.604 ± 0.015. Three leakage-free modifications did not
+raise the score above 0.604, so the paper's 0.622 was not exceeded. We
+then evaluated the classifiers under a ladder of stricter protocols on a
+30,000-row sample of the 100,000-row building-week table, with
+majority-class and use-type-only baselines and building-level 95\%
+bootstrap intervals. Building-level weighted F1 was 0.73 to 0.77 with
+random rows, 0.59 with whole buildings held out and 0.53 to 0.55 with
+whole sites held out, against 0.34 for the use-type baseline and 0.16
+for the majority class. Part of the first drop is built into the data,
+because all weeks of a building share its label. Per-site scores ranged
+from 0.05 to 0.86. The work followed DevOps practice: version control
+with Git, command-line scripts, Docker containers and automated checks
+with GitHub Actions on every push to the main branch and every pull
+request into it.
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -156,9 +157,10 @@ buildings by principal use type, performance class and operation group.
 The pipelines use features computed from the buildings' meter data. For
 the performance class, their Random Forest (RF) reached a test weighted
 F1 score of 0.604 and their best pipeline reached 0.622. These scores
-come from a random 20\% test split of buildings, so the training and
-test sets share sites. Buildings at one BDG2 site share a location and
-climate and, as the base paper notes, are probably operated with similar
+come from a 20\% held-out test set of buildings, and the paper does not
+describe grouping by site, so the training and test sets most likely
+share sites. Buildings at one BDG2 site share a location and climate
+and, as the base paper notes, are probably operated with similar
 strategies. The same paper also classified buildings by operation group,
 a target that separates buildings by site, and reached a test weighted
 F1 of 0.842 on it. So meter features carry information about which site
@@ -205,16 +207,33 @@ sites. The contributions are:
   knowledge, from those searches, no prior study evaluates BDG2 building
   performance-class classification with whole sites held out.
 \item
-  \textbf{Open code.} The code regenerates every table and figure in
-  this paper. It also includes a small Flask application programming
-  interface (API) and an Angular web page that serve the model.
+  \textbf{Open code.} The code regenerates every results table and
+  Figures 1 to 10. It also includes a small Flask application
+  programming interface (API) and an Angular web page that serve the
+  model.
 \end{enumerate}
 
-Figure 1 (Section 4) summarises the study pipeline. Section 2 reviews
-related work, and Section 3 describes the data, cohort and labels.
-Section 4 sets out the methods and Section 5 the results. Section 6
-discusses what the results do and do not support, Section 7 lists
-limitations and Section 8 concludes.
+Figure 1 summarises the study pipeline. Section 2 reviews related work,
+and Section 3 describes the data, cohort and labels. Section 4 sets out
+the methods and Section 5 the results. Section 6 discusses what the
+results do and do not support, Section 7 lists limitations and Section 8
+concludes; a final section documents software availability, deployment
+and continuous integration.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\textwidth,height=\textheight]{figures/fig1_pipeline.png}
+\caption{Figure 1. Study pipeline. BDG2 raw data (1,636 buildings, 19
+sites, hourly, 2016 to 2017) pass a cohort filter (at least 80\% of
+hours present, positive floor area and use), leaving 1,470 buildings.
+Scale-free features (54 per week; 66 per building with monthly means)
+and tercile labels form a 1,470-row building table and a 100,000-row by
+59-column building-week table. Four models (two from the paper, two
+added) and two baselines feed the reproduction (random 80/20 split with
+5-fold CV over five seeds), the protocol ladder (P1 rows, P1b later
+weeks, P2 buildings, P3 sites) and the outputs (building-level F1 with
+95\% intervals, a Flask API and an Angular page).}
+\end{figure}
 
 \hypertarget{background-and-related-work}{%
 \section{2. Background and related
@@ -299,8 +318,9 @@ The paper also notes that buildings in the intermediate class were the
 ones most often misclassified.
 
 Three details matter for a reproduction. The numerical class cutoffs are
-not published. The test split is random over buildings, so test
-buildings come from sites that also appear in training. And the linked
+not published. The paper says only that 20\% of the data were set aside
+for testing and does not describe grouping by site, so test buildings
+most likely come from sites that also appear in training. And the linked
 code repository
 (DataOptimaLab/BuildingClassifcation\_DeterminationOfOptimalFeatureSet
 on GitHub) contained only a README and a licence when we checked it.
@@ -406,8 +426,8 @@ Evidence read
 \endhead
 Raymand et al. (\protect\hyperlink{ref-raymand2023}{2023}) &
 Classification: use type, performance class, operation group & Yes
-(1,494 buildings, electricity) & Random 20\% test split of buildings;
-5-fold CV on the rest & Full text \\
+(1,494 buildings, electricity) & 20\% of buildings held out; 5-fold CV
+on the rest & Full text \\
 Xie and Tummala (\protect\hyperlink{ref-xie2025}{2025}) & Regression
 benchmark of boosting algorithms & Yes (10 buildings) & Random CV
 compared with time-series CV & Full text \\
@@ -552,21 +572,6 @@ on the building table, together with a bounded attempt to improve on it.
 The second is a ladder of evaluation protocols on the building-week
 table. Both strands use the same scale-free features and the same model
 settings.
-
-\begin{figure}
-\centering
-\includegraphics[width=0.95\textwidth,height=\textheight]{figures/fig1_pipeline.png}
-\caption{Figure 1. Study pipeline. BDG2 raw data (1,636 buildings, 19
-sites, hourly, 2016 to 2017) pass a cohort filter (at least 80\% of
-hours present, positive floor area and use), leaving 1,470 buildings.
-Scale-free features (54 per week; 66 per building with monthly means)
-and tercile labels form a 1,470-row building table and a 100,000-row by
-59-column building-week table. Four models (two from the paper, two
-added) and two baselines feed the reproduction (random 80/20 split with
-5-fold CV over five seeds), the protocol ladder (P1 rows, P1b later
-weeks, P2 buildings, P3 sites) and the outputs (building-level F1 with
-95\% intervals, a Flask API and an Angular page).}
-\end{figure}
 
 \hypertarget{scale-free-features-and-the-leakage-guard}{%
 \subsection{4.1 Scale-free features and the leakage
@@ -834,7 +839,8 @@ input.
   to 349 trees, maximum features 0.1 to 0.6, minimum 1 to 7 samples per
   leaf, minimum 2 to 15 samples per split, and Gini or entropy criteria.
   The budget was cut from 20 to 8 draws after a first run took 8 minutes
-  per seed and gave no gain on seed 0 at either budget.
+  per seed and gave no gain on seed 0 at either budget. This change was
+  made after seeing seed 0 and departs from the pre-specified plan.
 \item
   \textbf{V3.} V1 recast as an ordinal problem. A Random Forest
   regressor (400 trees, maximum features 0.3, minimum 3 samples per
@@ -917,13 +923,15 @@ paper's Fig. 6a values (diamonds): 0.579 against 0.62 for Random Forest
 and 0.577 against 0.60 for Gradient Boosting.}
 \end{figure}
 
-Our CV scores were 0.020 to 0.025 lower than our test scores for every
-model. Each CV fold trains on four-fifths of the training split (about
-940 buildings), against 1,176 for the final model. The gap is therefore
-consistent with a learning curve that has not yet flattened, but we did
-not test this. The paper's validation and test scores for the same
-Random Forest were closer together (0.602 and 0.604). Its Fig. 6a CV
-values (0.62 and 0.60) are 0.02 to 0.04 above ours.
+The base paper's own cross-validated score for its Random Forest on all
+features is 0.602 in its Table 3 and 0.62 in its Fig. 6a. Our CV scores
+were 0.020 to 0.025 lower than our test scores for every model. Each CV
+fold trains on four-fifths of the training split (about 940 buildings),
+against 1,176 for the final model. The gap is therefore consistent with
+a learning curve that has not yet flattened, but we did not test this.
+The paper's validation and test scores for the same Random Forest were
+closer together (0.602 and 0.604). Its Fig. 6a CV values (0.62 and 0.60)
+are 0.02 to 0.04 above ours.
 
 For all four models the Medium class was the hardest. Random Forest's
 per-class F1 was 0.651 for Low, 0.529 for Medium and 0.632 for High. The
@@ -936,7 +944,7 @@ were the ones most often misclassified.
 \subsection{5.2 Attempt to exceed the
 paper}\label{attempt-to-exceed-the-paper}}
 
-Table 4 and Figure 9 report the improvement attempt. No variant reached
+Table 4 and Figure 4 report the improvement attempt. No variant reached
 the decision threshold, and none of V1 to V3 had a mean above V0's
 0.604. Adding use type as an input (V1) gave 0.602 with a larger spread.
 Tuning the forest inside CV (V2) gave 0.601 with the smallest spread.
@@ -983,7 +991,7 @@ Paper & Best tuned pipeline & 0.622 & 0.622 & \\
 \begin{figure}
 \centering
 \includegraphics[width=0.9\textwidth,height=\textheight]{figures/fig9_improvement.png}
-\caption{Figure 9. Improvement variants against the paper's best
+\caption{Figure 4. Improvement variants against the paper's best
 pipeline. Large markers show mean test weighted F1 ± sd over five seeds;
 small dots show the single seeds; the vertical line marks the paper's
 0.622. V0 (Random Forest, scale-free features) scored 0.604, V1 (plus
@@ -1002,7 +1010,7 @@ Section 6.3 returns to this.
 \subsection{5.3 Course-scale table: random rows against whole
 buildings}\label{course-scale-table-random-rows-against-whole-buildings}}
 
-Table 5 and Figure 4 give the row-level results on the 100,000-row
+Table 5 and Figure 5 give the row-level results on the 100,000-row
 table. With random rows, weighted F1 ranged from 0.607 (Gradient
 Boosting) to 0.746 (Random Forest). With whole buildings held out, all
 four models fell within 0.008 of each other, from 0.548 to 0.556.
@@ -1044,7 +1052,7 @@ XGBoost & 0.715 & 0.548 & 0.167 & 0.715 & 0.548 \\
 \begin{figure}
 \centering
 \includegraphics[width=0.85\textwidth,height=\textheight]{figures/fig4_two_splits.png}
-\caption{Figure 4. Row-level weighted F1 on the 100,000-row
+\caption{Figure 5. Row-level weighted F1 on the 100,000-row
 building-week table when test rows are drawn at random (grey) and when
 whole buildings are held out (teal). Random rows: Random Forest 0.75,
 Gradient Boosting 0.61, LightGBM 0.69, XGBoost 0.72. Whole buildings:
@@ -1064,7 +1072,7 @@ gap is expected from the design of the table and is not a new finding.
 \hypertarget{protocol-ladder-1}{%
 \subsection{5.4 Protocol ladder}\label{protocol-ladder-1}}
 
-Table 6 and Figure 5 give building-level weighted F1 with 95\% intervals
+Table 6 and Figure 6 give building-level weighted F1 with 95\% intervals
 for every protocol.
 
 \textbf{Table 6.} Protocol ladder on a 30,000-row sample of the
@@ -1112,7 +1120,7 @@ P3 whole sites & 0.552 (0.524 to 0.577) & 0.527 (0.500 to 0.551) & 0.525
 \begin{figure}
 \centering
 \includegraphics[width=0.9\textwidth,height=\textheight]{figures/fig5_protocol_ladder.png}
-\caption{Figure 5. Building-level weighted F1 with 95\% bootstrap
+\caption{Figure 6. Building-level weighted F1 with 95\% bootstrap
 intervals over buildings for each protocol: P1 random rows, P1b later
 weeks of the same buildings, P2 whole buildings (mean over five seeds)
 and P3 whole sites. Lines join the three models (Random Forest,
@@ -1155,7 +1163,7 @@ over a building's weeks removes week-to-week noise.
 \hypertarget{per-site-results}{%
 \subsection{5.5 Per-site results}\label{per-site-results}}
 
-Figure 6 breaks the P3 result for LightGBM down by held-out site, next
+Figure 7 breaks the P3 result for LightGBM down by held-out site, next
 to the use-type-only baseline on the same fold. Table 7 lists the four
 best and four worst sites. The building-level weighted F1 of LightGBM
 ranged from 0.054 (Gator) to 0.857 (Lamb), with a median over sites of
@@ -1205,7 +1213,7 @@ Gator & 67 & 0.054 & 0.164 & 0.555 & 0.642 \\
 \begin{figure}
 \centering
 \includegraphics[width=0.88\textwidth,height=\textheight]{figures/fig6_per_site.png}
-\caption{Figure 6. Leave-one-site-out results by held-out site:
+\caption{Figure 7. Leave-one-site-out results by held-out site:
 building-level weighted F1 of LightGBM (teal) and of the use-type-only
 baseline (gold) when that site is excluded from training; n is the
 number of test buildings. Sites are sorted by the LightGBM score, from
@@ -1227,7 +1235,7 @@ load-shape model was mostly right. Gator shows the opposite pattern
 \subsection{5.6 Error analysis and
 features}\label{error-analysis-and-features}}
 
-Figure 7 shows the row-normalised confusion matrix of the Random Forest,
+Figure 8 shows the row-normalised confusion matrix of the Random Forest,
 the best model on the 100,000-row table with whole buildings held out.
 The correct-class rates were 56\% for Low, 50\% for Medium and 61\% for
 High. Most errors fell into the neighbouring class: 30\% of Low rows and
@@ -1239,14 +1247,14 @@ as in the reproduction.
 \begin{figure}
 \centering
 \includegraphics[width=0.55\textwidth,height=\textheight]{figures/fig7_confusion.png}
-\caption{Figure 7. Row-normalised confusion matrix of Random Forest on
+\caption{Figure 8. Row-normalised confusion matrix of Random Forest on
 the 100,000-row table with whole buildings held out (row-level, 20,000
 test rows). Correct-class rates are 56\% (Low), 50\% (Medium) and 61\%
 (High); most errors go to the neighbouring class, and only 15\% of Low
 and 10\% of High rows are assigned to the opposite extreme.}
 \end{figure}
 
-Figure 8 shows the 15 most-used features of the served LightGBM model,
+Figure 9 shows the 15 most-used features of the served LightGBM model,
 trained on the whole-building 80\% split of the 100,000-row table.
 Importance is measured as the number of splits that use a feature. The
 lag-1 h autocorrelation was used most (1,183 splits), followed by the
@@ -1263,7 +1271,7 @@ is a hypothesis.
 \begin{figure}
 \centering
 \includegraphics[width=0.8\textwidth,height=\textheight]{figures/fig8_importance.png}
-\caption{Figure 8. Top-15 features of the served LightGBM model by
+\caption{Figure 9. Top-15 features of the served LightGBM model by
 number of splits, scaled to the most-used feature (lag-1 h
 autocorrelation, 1,183 splits). The next are the normalised load at 06 h
 (864) and 22 h (835) and the 5th percentile of the normalised load
@@ -1283,15 +1291,15 @@ Three statements are supported by the numbers. First, a
 performance-class classifier restricted to scale-free load-shape
 features scores in the same band as the published one when evaluated the
 same way: 0.595 to 0.607 against 0.604 to 0.622. This holds despite a
-different cohort, a feature set a quarter to a third the size, and
-assumed class cutoffs. Second, the classifier keeps real skill on
-buildings from sites it has never seen. Under leave-one-site-out
-evaluation it reached 0.525 to 0.552 building-level weighted F1, against
-0.341 for a model that knows only the building's use type and 0.158 for
-the majority class, with non-overlapping intervals. Third, most of the
-fall from the most optimistic protocol to the strictest occurs when the
-building itself becomes unseen (P1b to P2). A smaller part occurs when
-the site becomes unseen (P2 to P3).
+different cohort, a feature set under a third the size, and assumed
+class cutoffs. Second, the classifier keeps real skill on buildings from
+sites it has never seen. Under leave-one-site-out evaluation it reached
+0.525 to 0.552 building-level weighted F1, against 0.341 for a model
+that knows only the building's use type and 0.158 for the majority
+class, with non-overlapping intervals. Third, most of the fall from the
+most optimistic protocol to the strictest occurs when the building
+itself becomes unseen (P1b to P2). A smaller part occurs when the site
+becomes unseen (P2 to P3).
 
 \hypertarget{what-the-results-do-not-support}{%
 \subsection{6.2 What the results do not
@@ -1310,13 +1318,12 @@ run. We read it as a small drop that we cannot separate from noise.
 Finally, the results do not show an improvement on the paper: the best
 variant scored 0.604, and the paper's best pipeline scored 0.622.
 
-\hypertarget{why-an-f1-near-0.8-is-out-of-reach-without-leakage}{%
-\subsection{6.3 Why an F1 near 0.8 is out of reach without
-leakage}\label{why-an-f1-near-0.8-is-out-of-reach-without-leakage}}
+\hypertarget{why-an-f1-near-0.8-is-unlikely-without-leakage}{%
+\subsection{6.3 Why an F1 near 0.8 is unlikely without
+leakage}\label{why-an-f1-near-0.8-is-unlikely-without-leakage}}
 
-At several points in the project a target of 80\% F1 was discussed. We
-think it cannot be reached on this task without leakage, for four
-reasons.
+We think an F1 near 0.8 is unlikely on this task without leakage, for
+four reasons.
 
 First, the label is a ratio of two quantities that the features are
 designed not to see: the consumption level and the floor area. Load
@@ -1326,7 +1333,7 @@ through a continuous distribution, and many buildings sit near a
 boundary (Figure 2). The Medium band spans only a factor of 2.04, so
 even a good estimate of intensity from shape misclassifies many
 buildings near the cutoffs. The confusion matrices agree: most errors
-are between neighbouring classes (Figure 7), and Medium is the weakest
+are between neighbouring classes (Figure 8), and Medium is the weakest
 class in every evaluation reported here. Third, the direct attempts to
 extract more from the same information failed. Use type added nothing
 (V1), tuning added nothing (V2), and predicting intensity directly and
@@ -1381,18 +1388,19 @@ up 69\% of Gator's weeks but 16\% of the weeks at the other sites.
 
 At the other sites, weeks without a daily rhythm lean towards Low: 42\%
 belong to Low buildings, against 32\% of the weeks that do have a
-rhythm. At Gator, 63\% of such weeks belong to High buildings. A model
-trained without Gator meets, at Gator, a kind of week that elsewhere
-hints at low intensity, in buildings that are mostly intense. That is
-consistent with the predictions, but the tilt elsewhere is modest (42\%
-against 32\%, so most such weeks are not Low), and we did not test it by
-intervention, for example by removing the rhythm features or by
-retraining with Gator. Metering or floor-area conventions at the site
-remain possible explanations. Whatever the cause, Gator shows that a
-model with good average skill on unseen sites can fail badly on a
+rhythm. At Gator, 63\% of such weeks belong to High buildings. (These
+weekly shares use the whole-cohort terciles, not the fold's cutoffs.) A
+model trained without Gator meets, at Gator, a kind of week that
+elsewhere hints at low intensity, in buildings that are mostly intense.
+That is consistent with the predictions, but the tilt elsewhere is
+modest (42\% against 32\%, so most such weeks are not Low), and we did
+not test it by intervention, for example by removing the rhythm features
+or by retraining with Gator. Metering or floor-area conventions at the
+site remain possible explanations. Whatever the cause, Gator shows that
+a model with good average skill on unseen sites can fail badly on a
 particular site, and that the failure here looks systematic (61 of 67
 buildings called Low) rather than random. The per-site spread in Figure
-6 is as important as the mean.
+7 is as important as the mean.
 
 \hypertarget{practical-meaning-of-whole-site-generalisation}{%
 \subsection{6.5 Practical meaning of whole-site
@@ -1419,18 +1427,19 @@ buildings, not whether it meets an absolute standard.
 \subsection{6.6 Relation to the base paper's
 protocol}\label{relation-to-the-base-papers-protocol}}
 
-The base paper's unit of analysis is the building and its test set is a
-random 20\% of buildings, so its protocol corresponds to our P2 (unseen
-buildings at seen sites), not to the row-level P1, and its scores do not
-contain the recognition effect that raises P1. Our P2 scores (0.586 to
-0.589) and our building-table reproduction (0.595 to 0.607) sit near the
-paper's 0.604 to 0.622, consistent with this correspondence, although
-features and aggregation differ. What the paper's protocol does share is
-the site. Our P3 results suggest that moving to unseen sites costs a
-further small amount on average, 0.04 to 0.06 in our runs, and a large
-amount at some sites. Reporting a site-held-out score next to the
-random-split score, together with a use-type baseline, would make such
-classifiers easier to judge.
+The base paper's unit of analysis is the building and its test set is
+20\% of the buildings, held out without any described grouping by site,
+so its protocol most likely corresponds to our P2 (unseen buildings at
+seen sites), not to the row-level P1, and its scores do not contain the
+recognition effect that raises P1. Our P2 scores (0.586 to 0.589) and
+our building-table reproduction (0.595 to 0.607) sit near the paper's
+0.604 to 0.622, consistent with this correspondence, although features
+and aggregation differ. What the paper's protocol does share is the
+site. Our P3 results suggest that moving to unseen sites costs a further
+small amount on average, 0.04 to 0.06 in our runs, and a large amount at
+some sites. Reporting a site-held-out score next to the random-split
+score, together with a use-type baseline, would make such classifiers
+easier to judge.
 
 \hypertarget{limitations-and-threats-to-validity}{%
 \section{7. Limitations and threats to
@@ -1528,9 +1537,12 @@ new site can correct failures such as Gator's.
 
 The study was carried out with DevOps practice: scripted command-line
 steps, version control on GitHub, two Docker containers started with
-Docker Compose, and GitHub Actions workflows that test, build and
-publish the work on every push. This made the results repeatable and the
-application runnable on another machine.
+Docker Compose, and GitHub Actions workflows that test and build the
+software on every push to the main branch and every pull request into
+it, and republish the static page on every push to main. This made the
+software build repeatable and the application runnable on another
+machine; the experiments are rerun with the commands listed below, not
+by CI.
 
 \hypertarget{reproducibility-and-software-availability}{%
 \section{Reproducibility and software
@@ -1571,7 +1583,7 @@ with these commands, in this order:
   the result files to the web page.
 \item
   \texttt{python\ docs/paper/make\_figures.py}. This draws Figures 1 to
-  9 from the result files.
+  10 from the result files.
 \end{enumerate}
 
 Seeds are as follows:
@@ -1632,6 +1644,7 @@ only to the frontend container; requests under \texttt{/api/} are
 forwarded by the web server to the backend over the network that Docker
 Compose creates. This was necessary because the browser runs on the host
 computer and cannot resolve the Compose service name of the backend.
+Table 8 lists the containers and technologies.
 
 \begin{figure}
 \centering
@@ -1717,6 +1730,10 @@ Result
 \end{minipage} \\
 \midrule
 \endhead
+Run without Docker & Development machine,
+\texttt{python\ -m\ backend.app} & \texttt{/health} and
+\texttt{/predict} answered; 14 of 30 held-out single weeks classified
+correctly \\
 Build both images & Development machine (Docker Engine 29.10.1, Compose
 5.8.1) & Succeeded in 4 min 50 s \\
 Containers running & Development machine, \texttt{docker\ compose\ ps} &
@@ -1727,11 +1744,13 @@ Docker workflow on pull request 15 & GitHub-hosted runner (run
 48704658390) & Passed in 54 s, of which the image build took 39 s \\
 Docker workflow on the main branch & GitHub-hosted runner (run
 48704846653, commit \texttt{488e9e7}) & Passed \\
-Test workflow and page deployment, same commit & GitHub-hosted runner &
-Both passed \\
+Test workflow and page deployment, same commit & GitHub-hosted runner
+(runs 48704846601, 48704846606) & Both passed \\
 All three workflows after the upload, site chart and explanation
 features were added & GitHub-hosted runner (commit \texttt{32a87fb}) &
 All passed \\
+All three workflows after the container was made configurable for
+hosting & GitHub-hosted runner (commit \texttt{3a32b4e}) & All passed \\
 \bottomrule
 \end{longtable}
 
@@ -1785,9 +1804,11 @@ that the smoke-test requests succeed. It does not show that the model is
 accurate (Section 5 does that), that the system is ready for production
 use, or that it is publicly deployed: the containers run only on the
 developer's machine and, briefly, on the CI runner. There is no
-continuous deployment of the backend. The public GitHub Pages site
-serves the static results; its live classification works only when a
-backend is running locally.
+continuous deployment of the backend. The repository also contains a
+configuration for a free hosting service (\texttt{render.yaml}); no
+public deployment of the backend is reported here. The public GitHub
+Pages site serves the static results; its live classification works only
+when a backend is running locally.
 
 \hypertarget{devops-practices-how-they-were-used-and-how-they-helped}{%
 \subsection{DevOps practices: how they were used and how they
@@ -1832,16 +1853,16 @@ passed & The main branch and the public page were not at risk while the
 container build was still unproven \\
 Docker & The backend and frontend are each built into an image with
 fixed software versions & Another machine with Docker can run the
-application without installing Python or Node.js, using the same
-versions that were tested \\
+application without installing Python or Node.js, using pinned versions
+(Table 8) \\
 Docker Compose & One file describes both containers and starts the
 frontend only after the backend is healthy & A single command replaces
 two terminals and a manual start order \\
 GitHub Actions & Three workflows run automatically: tests and frontend
 build; container build with smoke tests; publication of the static page
-& Each push is checked on a clean machine, so a change that only works
-on the developer's computer is noticed; the public page updates without
-manual copying \\
+& Each push to main and each pull request is checked on a clean machine,
+so a change that only works on the developer's computer is noticed; the
+public page updates without manual copying \\
 \bottomrule
 \end{longtable}
 
@@ -1861,6 +1882,16 @@ classified, and the features that moved the result are listed in plain
 language.}
 \end{figure}
 
+Figure 13 shows the results of the workflow runs as listed on GitHub.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\textwidth,height=\textheight]{figures/fig13_actions.png}
+\caption{Figure 13. The GitHub Actions page of the repository: the test,
+container-build and page-deployment workflows passing after successive
+pushes.}
+\end{figure}
+
 \textbf{What automation did not catch.} A later manual test found that
 the containerised backend rejected requests coming from the public
 GitHub Pages site, because that address was missing from the list of
@@ -1874,9 +1905,8 @@ test workflow builds the frontend but does not run them.
 
 \textbf{Declaration of AI assistance.} The code and the manuscript text
 were prepared with AI assistance (Claude models, Anthropic) under the
-authors' direction. All content, including every number, citation and
-statement, must be checked by the authors, who take responsibility for
-it.
+author's direction. The author is responsible for the content, including
+every number, citation and statement.
 
 \textbf{Funding.} This work received no funding. It was carried out as a
 course laboratory project.

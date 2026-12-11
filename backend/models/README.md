@@ -7,4 +7,5 @@
 | `model_bundle.joblib` | no | Same model in the lab-manual layout (`pipeline`, `features`, `task`, `model_version`); create it with `python -m backend.scripts.export_bundle` |
 | `feature_schema.json` | yes | Left over from the earlier 300-feature demo; the current API does not use it |
 
-To retrain: `python -m backend.scripts.run_cls_reproduction --rebuild`. Without `cls_model.joblib`, `/predict` answers 503.
+To retrain: `python -m backend.scripts.run_cls_reproduction --rebuild`, then `python -m backend.scripts.export_bundle`
+(the second command adds the typical values that the feature form and the explanations use). Without `cls_model.joblib`, `/predict` answers 503.
