@@ -35,7 +35,7 @@
 % once the instance exists; every EC2 statement in the paper follows them.
 \newif\ifawsdeployed
 \awsdeployedtrue                       % the instance was provisioned and the stack deployed
-\newcommand{\ecInstanceType}{t3.small} % EC2 instance type (planned: t3.small)
+\newcommand{\ecInstanceType}{t3.small} % EC2 instance type
 \newcommand{\ecRegion}{ap-southeast-2} % AWS region
 \newcommand{\ecPublicIP}{3.25.146.207}           % public IPv4 address of the instance
 \newcommand{\ecDeployTime}{not recorded}         % measured time from deploy start to three healthy containers
@@ -794,7 +794,7 @@ The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub doe
 The target of the \code{deploy} job is one virtual machine on Amazon Web Services (AWS) Elastic Compute Cloud (EC2). The script \code{deploy/ec2_provision.sh} creates a key pair, a security group and one instance of type \ecInstanceType{} running Ubuntu 24.04 with a 16~GB gp3 disk, requires the instance metadata service to use tokens, and installs Docker Engine, the Compose plugin and 2~GB of swap on the first boot. The security group allows inbound ports 22 (from the deployer's public address when it can be determined), 80 and 443; the stack serves plain HTTP on port 80 only. The script \code{deploy/ec2_deploy.sh} clones the repository, writes an \code{.env} file that adds the instance address to \code{CORS_ORIGINS} and sets one model-service worker, runs \code{docker compose up -d --build}, waits for the three containers to become healthy and requests \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address. In the \code{deploy} job, the same \code{docker compose up -d --build} runs over SSH after the gate, and the job then polls \code{/api/health} up to 20 times at 6-second intervals. If the secret holding the target address is empty, the job reports that no target is configured and skips the deployment.
 
 \ifawsdeployed
-The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance and the facts measured during the deployment.
+The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance, the checks made after the deployment and response times measured from the development machine.
 \else
 The deployment scripts and the gated \code{deploy} job are prepared, but the instance had not been provisioned when this manuscript was compiled. Table~\ref{tab:ec2} therefore lists the planned specification only, and no deployment result or timing is reported.
 \fi
@@ -824,7 +824,9 @@ Inbound rules & \ecPlanned{port 22 (SSH, deployer's address), ports 80 and 443 (
 \addlinespace
 Containers & The same three containers and Compose file as on the development machine\\
 \addlinespace
-Deploy time (script start to three healthy containers) & \ifawsdeployed \ecDeployTime\else Not measured\fi\\
+Response time, median (range) & \ifawsdeployed \code{GET /api/health} 0.45~s (0.41 to 0.55, 20 requests); \code{GET /api/buildings} 0.44~s (0.42 to 0.50, 10 requests); \code{POST /api/predictions} 0.46~s (0.45 to 0.55, 10 requests). Single requests with curl from the development machine in Pakistan to the instance in Sydney, so most of each time is the network path\else Not measured\fi\\
+\addlinespace
+Deploy time & \ifawsdeployed \ecDeployTime\else Not measured\fi\\
 \addlinespace
 Checks after deployment & Requests to \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address\ifawsdeployed; all three returned HTTP 200, with the model service reported reachable and 1,469 buildings in the catalog\fi\\
 \bottomrule
@@ -960,14 +962,14 @@ The model-service image runs as a non-root user, which cannot install packages &
 \addlinespace
 Packages installed by Ansible are lost when a container is recreated & Open: the playbook has to be run again; it is not part of the pipelines\\
 \addlinespace
-The AWS scripts were written without access to an AWS account & Run step by step the first time, as the deployment README advises\\
+The AWS scripts were written before an AWS account was available & Their first run, from AWS CloudShell, provisioned the instance and deployed the stack without changes to the scripts\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{What the Automation Does and Does Not Show}\label{sec:automation-limits}
 
-A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalog, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2; on EC2 the only automated check is the health poll after the deployment.
+A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalog, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2. On EC2 the checks that ran were the three requests made by the deploy script and the requests timed in Table~\ref{tab:ec2}; the \code{deploy} job itself skipped, because its target secrets were not set.
 \ifawsdeployed
 The measurements in Table~\ref{tab:ec2} describe one deployment on one instance.
 \else
