@@ -1,0 +1,14 @@
+# Last lines printed by deploy/ec2_deploy.sh 3.25.146.207 (run in AWS CloudShell, 2026-12-18)
+200  http://3.25.146.207/api/health
+{"status":"ok","service":"backend-php","version":"1.0.0","ml":{"reachable":true,"model_loaded":true}}
+200  http://3.25.146.207/api/buildings?per_page=1
+{"items":[{"building_id":"Bear_assembly_Angel","site_id":"Bear","primary_use":"Entertainment/public assembly","sqm":22117.0,"performance_class":"High","eui_kwh_m2_yr":195.8}],"total":1469,"page":1,"per_page":1, ...
+OK: the app is live at http://3.25.146.207/
+
+# Provisioning output (deploy/ec2_provision.sh)
+Region: ap-southeast-2
+Created security group sg-0a85dbeb5bf48c0ff
+Inbound rules: 22 from 13.239.30.77/32, 80 and 443 from anywhere.
+Ubuntu 24.04 AMI: ami-086edc449e231b99d
+Launched i-0e79a0056700928c8
+Public IP   : 3.25.146.207
