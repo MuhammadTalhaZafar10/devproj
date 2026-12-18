@@ -278,32 +278,36 @@ Container evidence already in the repository (local run): [docs/evidence/docker_
 
 ### EC2 instance
 
-Status: **the EC2 deployment has not been run yet.** The scripts in [deploy/](deploy/README.md) were written without live
-AWS access. The file `deploy/ec2_state.env` (written by `ec2_provision.sh` with the region, instance id, public IP and
-security group id) does not exist yet, so the table gives the planned specification from `deploy/ec2_provision.sh`.
-After provisioning, replace the pending values with those from `ec2_state.env`.
+Status: **deployed and live.** The instance was provisioned with `deploy/ec2_provision.sh` and the stack was deployed
+with `deploy/ec2_deploy.sh`, both run from AWS CloudShell in the project's region. The deploy script's own check and an
+independent request from the development machine both returned HTTP 200 from `/`, `/api/health` (PHP reports the model
+service reachable and the model loaded) and `/api/buildings` (1,469 buildings).
 
 | Item | Value |
 |---|---|
-| Status | Planned, not provisioned |
-| Region | `us-east-1` (default; override with `AWS_REGION`) |
+| Status | Running |
+| Region | `ap-southeast-2` (Sydney) |
 | Instance type | `t3.small` (2 GB RAM) |
-| AMI | Ubuntu Server 24.04 LTS, amd64, resolved from the public SSM parameter `/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id` |
+| AMI | `ami-086edc449e231b99d`: Ubuntu Server 24.04 LTS, amd64, resolved from the public SSM parameter `/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id` |
 | Disk | 16 GB gp3 root volume (`/dev/sda1`), deleted on termination; plus a 2 GB swap file created on first boot |
 | Metadata service | IMDSv2 required |
-| Name tag, key pair, security group | `bdg2-capstone`, `bdg2-capstone`, `bdg2-capstone-sg` |
-| Instance id | _pending deployment_ |
-| Public IP | _pending deployment_ |
+| Name tag, key pair, security group | `bdg2-capstone`, `bdg2-capstone`, `bdg2-capstone-sg` (`sg-0a85dbeb5bf48c0ff`) |
+| Instance id | `i-0e79a0056700928c8` |
+| Public IP | `3.25.146.207` |
 
-Live URL: _pending deployment_
+Live URL: <http://3.25.146.207/> (API health: <http://3.25.146.207/api/health>)
 
-![Live application on EC2](docs/evidence/aws_live_app.png)
+![Live application on EC2: building catalog](docs/evidence/aws_live_app.png)
+
+![Live application on EC2: a classification served through the PHP API](docs/evidence/aws_live_prediction.png)
+
+![Live PHP API health on EC2](docs/evidence/aws_live_api_health.png)
 
 ### Security Group inbound rules (`bdg2-capstone-sg`)
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 22 | TCP | Your current public IP as `/32`; `0.0.0.0/0` with a warning only if the IP cannot be determined | SSH for the deploy script |
+| 22 | TCP | `13.239.30.77/32` (the deployer's address only) | SSH for the deploy script |
 | 80 | TCP | `0.0.0.0/0` | The application (nginx frontend, plain HTTP) |
 | 443 | TCP | `0.0.0.0/0` | Opened, but the stack serves HTTP on port 80 only |
 
@@ -317,7 +321,7 @@ Port 8080 (PHP) and 5000 (ML) are not opened. Outbound traffic is the AWS defaul
 export AWS_ACCESS_KEY_ID=...          # from your AWS account / Learner Lab
 export AWS_SECRET_ACCESS_KEY=...
 export AWS_SESSION_TOKEN=...          # only for temporary credentials
-export AWS_REGION=us-east-1           # optional
+export AWS_REGION=ap-southeast-2      # the project's region
 
 ./deploy/ec2_provision.sh             # key pair, security group, instance; prints instance id and public IP
 ./deploy/ec2_deploy.sh <public-ip>    # clone repo, write .env, docker compose up -d --build, check the URLs
@@ -365,8 +369,8 @@ bdg2-php                   : ok=6    changed=0    unreachable=0    failed=0    s
 ```
 
 The first recap is run 1 (one change per container), the second is run 2 (nothing changed, the install task skipped).
-This run targets the containers of the local Docker daemon where it was executed. Running it against the
-containers on EC2 is _pending_ the EC2 deployment.
+This run targets the containers of the Docker daemon on the development machine, where the same three images run.
+The playbook was not run against the containers on the EC2 instance.
 
 ## 6. Research Manuscript & Citation
 
@@ -510,9 +514,10 @@ push to `main` can reach the deploy job.
 
 - The public GitHub Pages copy (https://muhammadtalhazafar10.github.io/devproj/) is a static build with no PHP or ML
   backend behind it. The full application needs the Compose stack.
-- The EC2 deployment and its screenshots are _pending_ (section 5). The deploy job skips the SSH step until the
-  `EC2_HOST` secret exists. The scripts were written without live AWS access.
-- The stack serves plain HTTP only. Port 443 is open in the planned security group but nothing listens on it.
+- The EC2 deployment (section 5) was made with the scripts in `deploy/` from AWS CloudShell. The `deploy` job of
+  `integration-e2e.yml` skips its SSH step until the `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` secrets are set, and
+  the security group accepts SSH only from the deployer's address, so redeploys are run with `deploy/ec2_deploy.sh`.
+- The stack serves plain HTTP only. Port 443 is open in the security group but nothing listens on it.
 - Packages installed by Ansible go into each container's writable layer and are lost when a container is recreated
   (`--force-recreate`, a rebuild); run the playbook again.
 - Storage is a single SQLite file in one Docker volume: fine for a demo, not for several PHP instances or heavy writes.
