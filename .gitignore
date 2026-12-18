@@ -52,3 +52,6 @@ docs/paper/latex/*.log
 docs/paper/latex/*.out
 docs/paper/paper.html
 !backend/models/cls_model.joblib
+
+# Local task board for the side pane
+.capstone/
