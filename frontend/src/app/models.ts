@@ -73,11 +73,66 @@ export interface Prediction {
   explanation?: Reason[];
 }
 
+/** PHP shape of GET /api/health. */
 export interface Health {
   status: string;
-  inference_mode: string;
-  model: string | null;
-  feature_count: number;
+  service: string;
+  version: string;
+  ml: { reachable: boolean; model_loaded: boolean };
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+}
+
+export interface Building {
+  building_id: string;
+  site_id: string;
+  primary_use: string;
+  sqm: number;
+  performance_class: ClassName;
+  eui_kwh_m2_yr: number;
+}
+
+export interface BuildingDetail extends Building {
+  sample_week: { week_start: string; hourly_kwh: number[] };
+}
+
+export interface BuildingPage {
+  items: Building[];
+  total: number;
+  page: number;
+  per_page: number;
+  sites: string[];
+  uses: string[];
+}
+
+export interface BuildingQuery {
+  q?: string;
+  site?: string;
+  use?: string;
+  class?: string;
+  page?: number;
+  per_page?: number;
+}
+
+/** A prediction as stored by the PHP API (POST/GET /api/predictions). */
+export interface StoredPrediction {
+  id: number;
+  building_id: string | null;
+  predicted_class: ClassName;
+  probabilities: Record<ClassName, number>;
+  actual_class: ClassName | null;
+  correct: boolean | null;
+  explanation: Reason[];
+  created_at: string;
 }
 
 export interface ProtocolRow {

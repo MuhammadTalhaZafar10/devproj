@@ -14,7 +14,7 @@ export interface WeekData {
  */
 export function parseWeekCsv(text: string): WeekData | { error: string } {
   const rows = text
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0)

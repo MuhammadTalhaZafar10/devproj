@@ -15,8 +15,10 @@
           <div><dt>Sites</dt><dd>{{ r.dataset_100k.sites }}</dd></div>
         </dl>
         <p class="status muted">
-          @if (health(); as h) {
-            <span class="live"></span>Backend running · {{ h.model }}
+          @if (backendRunning()) {
+            <span class="live"></span>Backend running · model service
+            {{ health()?.ml?.reachable ? (health()?.ml?.model_loaded ? 'reachable' : 'reachable, model not loaded') : 'not reachable' }}
+            @if (auth.isLoggedIn()) { · predictions here are saved to your history }
           } @else {
             <span class="off"></span>Backend offline · results below are stored files
           }

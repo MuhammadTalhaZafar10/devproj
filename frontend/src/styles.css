@@ -201,3 +201,32 @@ h3.sub { font-size: 1.05rem; margin: 26px 0 6px; }
   .why-dir { grid-column: 2; grid-row: 1 / span 3; }
   .site-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 }
+
+/* shell navigation and pages that need the API */
+.topnav { background: var(--ink); color: #fff; }
+.topnav-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 10px 0; }
+.topnav a { color: #fff; text-decoration: none; padding: 4px 2px; border-bottom: 2px solid transparent; }
+.topnav a:hover, .topnav a.active { border-bottom-color: var(--teal); }
+.topnav .brand { font-weight: 800; letter-spacing: -0.01em; }
+.topnav ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.topnav-auth { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topnav .btn-quiet { color: #fff; border-color: #8fa3a8; padding: 4px 12px; }
+.topnav .btn-quiet:hover:not(:disabled) { background: #28404a; }
+.user-name { font-weight: 600; }
+.topnav :focus-visible { outline-color: #fff; }
+
+.page { padding: 32px 0 48px; }
+.page h1 { max-width: none; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.page section { padding-top: 28px; }
+.narrow { max-width: 460px; }
+.auth-form { display: grid; gap: 16px; margin-top: 18px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
+.field input, .field select { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); min-width: 0; }
+.field input[aria-invalid='true'] { border-color: var(--high); }
+.field-error { margin: 0; color: var(--high); font-size: 0.8125rem; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; margin: 18px 0 8px; }
+.pager { display: flex; align-items: center; gap: 14px; margin: 8px 0 0; }
+.small-pill { font-size: 0.8125rem; padding: 0 10px; margin: 0; }
+.building-facts { grid-template-columns: repeat(auto-fill, minmax(150px, max-content)); }
+.building-facts .class-pill { margin: 0; }
