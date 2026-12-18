@@ -1,0 +1,96 @@
+{
+ "probe:log_mean_kwh:base + spectrum": {
+  "target": "log_mean_kwh",
+  "config": "base + spectrum",
+  "grouped_r2": 0.2985368165576371
+ },
+ "probe:log_mean_kwh:base + temperature": {
+  "target": "log_mean_kwh",
+  "config": "base + temperature",
+  "grouped_r2": 0.28311698722659073
+ },
+ "probe:log_mean_kwh:base (66)": {
+  "target": "log_mean_kwh",
+  "config": "base (66)",
+  "grouped_r2": 0.293327054172695,
+  "random_r2": 0.5133937528547058
+ },
+ "probe:log_mean_kwh:base + daily_profile": {
+  "target": "log_mean_kwh",
+  "config": "base + daily_profile",
+  "grouped_r2": 0.36261558463178867
+ },
+ "probe:log_mean_kwh:base + dynamics": {
+  "target": "log_mean_kwh",
+  "config": "base + dynamics",
+  "grouped_r2": 0.3571105548565402
+ },
+ "probe:log_mean_kwh:base + base_load": {
+  "target": "log_mean_kwh",
+  "config": "base + base_load",
+  "grouped_r2": 0.2797624969211918
+ },
+ "probe:log_mean_kwh:base + long_term": {
+  "target": "log_mean_kwh",
+  "config": "base + long_term",
+  "grouped_r2": 0.2841101998950025
+ },
+ "probe:log_mean_kwh:base + weekly_stability": {
+  "target": "log_mean_kwh",
+  "config": "base + weekly_stability",
+  "grouped_r2": 0.3758418358845166
+ },
+ "probe:log_sqm:base (66)": {
+  "target": "log_sqm",
+  "config": "base (66)",
+  "grouped_r2": 0.14360859672545134,
+  "random_r2": 0.39688093955479575
+ },
+ "probe:log_mean_kwh:base + all A1": {
+  "target": "log_mean_kwh",
+  "config": "base + all A1",
+  "grouped_r2": 0.3818181683636527,
+  "random_r2": 0.5670424767441755
+ },
+ "probe:log_sqm:base + temperature": {
+  "target": "log_sqm",
+  "config": "base + temperature",
+  "grouped_r2": 0.13806623947412444
+ },
+ "probe:log_sqm:base + spectrum": {
+  "target": "log_sqm",
+  "config": "base + spectrum",
+  "grouped_r2": 0.1313610283790183
+ },
+ "probe:log_sqm:base + daily_profile": {
+  "target": "log_sqm",
+  "config": "base + daily_profile",
+  "grouped_r2": 0.19960688133469984
+ },
+ "probe:log_sqm:base + dynamics": {
+  "target": "log_sqm",
+  "config": "base + dynamics",
+  "grouped_r2": 0.15479492868906874
+ },
+ "probe:log_sqm:base + base_load": {
+  "target": "log_sqm",
+  "config": "base + base_load",
+  "grouped_r2": 0.14668090132243128
+ },
+ "probe:log_sqm:base + long_term": {
+  "target": "log_sqm",
+  "config": "base + long_term",
+  "grouped_r2": 0.12807662804476183
+ },
+ "probe:log_sqm:base + all A1": {
+  "target": "log_sqm",
+  "config": "base + all A1",
+  "grouped_r2": 0.2309326378450427,
+  "random_r2": 0.5009790773031573
+ },
+ "probe:log_sqm:base + weekly_stability": {
+  "target": "log_sqm",
+  "config": "base + weekly_stability",
+  "grouped_r2": 0.22071130150205553
+ }
+}

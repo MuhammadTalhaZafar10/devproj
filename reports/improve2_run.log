@@ -1,0 +1,8 @@
+[09:19:43] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 18 finished tasks
+[09:19:43] 20 tasks to run, 18 already in cls_improvement2.partial.json
+/usr/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[09:47:47] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 18 finished tasks
+[09:47:47] 50 tasks to run, 18 already in cls_improvement2.partial.json
+/usr/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
