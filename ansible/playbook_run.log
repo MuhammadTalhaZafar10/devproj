@@ -15,3 +15,97 @@ ok: [bdg2-php]
 ok: [bdg2-ml]
 
 TASK [Install the missing packages (apt-get on Debian, apk on Alpine)] *********
+changed: [bdg2-frontend]
+changed: [bdg2-php]
+changed: [bdg2-ml]
+
+TASK [Verify curl runs] ********************************************************
+ok: [bdg2-ml]
+ok: [bdg2-php]
+ok: [bdg2-frontend]
+
+TASK [Verify htop runs] ********************************************************
+ok: [bdg2-php]
+ok: [bdg2-frontend]
+ok: [bdg2-ml]
+
+TASK [Verify ps runs] **********************************************************
+ok: [bdg2-frontend]
+ok: [bdg2-php]
+ok: [bdg2-ml]
+
+TASK [Assert all tools work] ***************************************************
+ok: [bdg2-frontend] => {
+    "changed": false,
+    "msg": "bdg2-frontend: curl 8.12.1 (x86_64-alpine-linux-musl) libcurl/8.12.1 OpenSSL/3.3.3 zlib/1.3.1 brotli/1.1.0 zstd/1.5.6 c-ares/1.34.5 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.64.0 | htop 3.3.0 | ps ok"
+}
+ok: [bdg2-php] => {
+    "changed": false,
+    "msg": "bdg2-php: curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.10 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10 | htop 3.4.1 | ps ok"
+}
+ok: [bdg2-ml] => {
+    "changed": false,
+    "msg": "bdg2-ml: curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10 | htop 3.4.1 | ps ok"
+}
+
+PLAY RECAP *********************************************************************
+bdg2-frontend              : ok=7    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+bdg2-ml                    : ok=7    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+bdg2-php                   : ok=7    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+$ cd ansible && ../.venv/bin/ansible-playbook install_monitoring.yml    # RUN 2 (same containers, idempotency check)
+/home/tzafar632/jc/.venv/lib/python3.11/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Install and verify monitoring tools in all application containers] *******
+
+TASK [Pre-check - find which tools are missing] ********************************
+ok: [bdg2-ml]
+ok: [bdg2-php]
+ok: [bdg2-frontend]
+
+TASK [Work out the packages to install] ****************************************
+ok: [bdg2-php]
+ok: [bdg2-frontend]
+ok: [bdg2-ml]
+
+TASK [Install the missing packages (apt-get on Debian, apk on Alpine)] *********
+skipping: [bdg2-frontend]
+skipping: [bdg2-php]
+skipping: [bdg2-ml]
+
+TASK [Verify curl runs] ********************************************************
+ok: [bdg2-ml]
+ok: [bdg2-php]
+ok: [bdg2-frontend]
+
+TASK [Verify htop runs] ********************************************************
+ok: [bdg2-ml]
+ok: [bdg2-frontend]
+ok: [bdg2-php]
+
+TASK [Verify ps runs] **********************************************************
+ok: [bdg2-frontend]
+ok: [bdg2-php]
+ok: [bdg2-ml]
+
+TASK [Assert all tools work] ***************************************************
+ok: [bdg2-frontend] => {
+    "changed": false,
+    "msg": "bdg2-frontend: curl 8.12.1 (x86_64-alpine-linux-musl) libcurl/8.12.1 OpenSSL/3.3.3 zlib/1.3.1 brotli/1.1.0 zstd/1.5.6 c-ares/1.34.5 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.64.0 | htop 3.3.0 | ps ok"
+}
+ok: [bdg2-php] => {
+    "changed": false,
+    "msg": "bdg2-php: curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.10 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10 | htop 3.4.1 | ps ok"
+}
+ok: [bdg2-ml] => {
+    "changed": false,
+    "msg": "bdg2-ml: curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.9 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10 | htop 3.4.1 | ps ok"
+}
+
+PLAY RECAP *********************************************************************
+bdg2-frontend              : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+bdg2-ml                    : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+bdg2-php                   : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
