@@ -30,6 +30,18 @@
 % Units.
 \newcommand{\eui}{kWh\,m$^{-2}$\,yr$^{-1}$}
 
+% ---------------------------------------------------------------------
+% AWS EC2 deployment status. The lead flips the flag and fills the macros
+% once the instance exists; every EC2 statement in the paper follows them.
+\newif\ifawsdeployed
+\awsdeployedfalse                      % change to \awsdeployedtrue after deployment
+\newcommand{\ecInstanceType}{t3.small} % EC2 instance type (planned: t3.small)
+\newcommand{\ecRegion}{ap-southeast-2} % AWS region
+\newcommand{\ecPublicIP}{--}           % public IPv4 address of the instance
+\newcommand{\ecDeployTime}{--}         % measured time from deploy start to three healthy containers
+\newcommand{\ciRunsNote}{runs 50232612581 (backend), 50232612631 (frontend) and 50232612670 (integration gate) passed on \code{main}}
+\newcommand{\ecPlanned}[1]{#1\ifawsdeployed\else{} (planned)\fi}
+
 % Float placement.
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\dbltopfraction}{0.9}
@@ -73,7 +85,7 @@
 \maketitle
 
 \begin{abstract}
-Raymand et al.\ (2023) classified buildings of the Building Data Genome Project~2 (BDG2) into Low, Medium and High electricity-consumption classes from smart-meter features. On a held-out 20\% of buildings, they reported a test weighted F1 of 0.604 for a Random Forest and 0.622 for their best pipeline. We reproduced this task on 1,470 BDG2 buildings at 18 sites with 54 to 66 scale-free load-shape features, which by construction cannot encode absolute consumption or floor area; the unpublished class cutoffs were set at cohort terciles. Under the paper's protocol, four tree ensembles scored 0.595 to 0.607 (standard deviation 0.013 to 0.019 over five splits), in the same band as the paper; Random Forest scored 0.604~$\pm$~0.015. Three leakage-free modifications did not raise the score above 0.604, so the paper's 0.622 was not exceeded. We then evaluated the classifiers under a ladder of stricter protocols on a 30,000-row sample of the 100,000-row building-week table, with majority-class and use-type-only baselines and building-level 95\% bootstrap intervals. Building-level weighted F1 was 0.73 to 0.77 with random rows, 0.59 with whole buildings held out and 0.53 to 0.55 with whole sites held out, against 0.34 for the use-type baseline and 0.16 for the majority class. Part of the first drop is built into the data, because all weeks of a building share its label. Per-site scores ranged from 0.05 to 0.86. The work followed DevOps practice: version control with Git, command-line scripts, Docker containers and automated checks with GitHub Actions on every push to the main branch and every pull request into it.
+Raymand et al.\ (2023) classified buildings of the Building Data Genome Project~2 (BDG2) into Low, Medium and High electricity-consumption classes from smart-meter features. On a held-out 20\% of buildings, they reported a test weighted F1 of 0.604 for a Random Forest and 0.622 for their best pipeline. We reproduced this task on 1,470 BDG2 buildings at 18 sites with 54 to 66 scale-free load-shape features, which by construction cannot encode absolute consumption or floor area; the unpublished class cutoffs were set at cohort terciles. Under the paper's protocol, four tree ensembles scored 0.595 to 0.607 (standard deviation 0.013 to 0.019 over five splits), in the same band as the paper; Random Forest scored 0.604~$\pm$~0.015. Three leakage-free modifications did not raise the score above 0.604, so the paper's 0.622 was not exceeded. We then evaluated the classifiers under a ladder of stricter protocols on a 30,000-row sample of the 100,000-row building-week table, with majority-class and use-type-only baselines and building-level 95\% bootstrap intervals. Building-level weighted F1 was 0.73 to 0.77 with random rows, 0.59 with whole buildings held out and 0.53 to 0.55 with whole sites held out, against 0.34 for the use-type baseline and 0.16 for the majority class. Part of the first drop is built into the data, because all weeks of a building share its label. Per-site scores ranged from 0.05 to 0.86. The work followed DevOps practice: Git branches and pull requests, command-line scripts, a PHP API, an Angular application and a Python model service in three Docker containers started with Docker Compose, separate and combined GitHub Actions pipelines, and Ansible configuration management\ifawsdeployed, with a deployment to AWS EC2 gated on the end-to-end tests\else; an AWS EC2 deployment job gated on the end-to-end tests is prepared\fi.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -93,10 +105,10 @@ This study had two aims: to reproduce the performance-class result of Raymand et
 \item \textbf{A reproduction.} We used 1,470 BDG2 buildings at 18 sites, four tree ensembles and 54 to 66 scale-free features, which cannot encode absolute consumption or floor area. Test weighted F1 fell in the same band as the paper's: 0.595 to 0.607 across models, and 0.604~$\pm$~0.015 for Random Forest.
 \item \textbf{A negative result on improvement.} We made a bounded, pre-specified attempt to improve on the paper without using the label's ingredients. It did not succeed: the best variant scored 0.604, against the paper's 0.622.
 \item \textbf{A protocol ladder.} We evaluated four protocols on a 30,000-row sample of the 100,000-row building-week table: random rows, later weeks of the same buildings, whole buildings and whole sites. Each came with majority-class and use-type-only baselines and building-level 95\% bootstrap intervals. We searched OpenAlex, Europe PMC and arXiv at abstract level and in open-access full text. To our knowledge, from those searches, no prior study evaluates BDG2 building performance-class classification with whole sites held out.
-\item \textbf{Open code.} The code regenerates every results table and every results chart (Figs.~\ref{fig:labels}--\ref{fig:importance}). It also includes a small Flask application programming interface (API) and an Angular web page that serve the model.
+\item \textbf{Open code.} The code regenerates every results table and every results chart (Figs.~\ref{fig:labels}--\ref{fig:importance}). It also includes a Python model service, a PHP application programming interface (API) with a SQLite store, an Angular web application, three Docker images, and the GitHub Actions and Ansible automation that build, test and configure them.
 \end{enumerate}
 
-Fig.~\ref{fig:pipeline} summarises the study pipeline. Section~\ref{sec:related} reviews related work, and Section~\ref{sec:data} describes the data, cohort and labels. Section~\ref{sec:methods} sets out the methods and Section~\ref{sec:results} the results. Section~\ref{sec:discussion} discusses what the results do and do not support, Section~\ref{sec:limits} lists limitations and Section~\ref{sec:conclusion} concludes; a final section (Section~\ref{sec:software}) documents software availability, deployment and continuous integration.
+Fig.~\ref{fig:pipeline} summarises the study pipeline. Section~\ref{sec:related} reviews related work, and Section~\ref{sec:data} describes the data, cohort and labels. Section~\ref{sec:methods} sets out the methods and Section~\ref{sec:results} the results. Section~\ref{sec:discussion} discusses what the results do and do not support, Section~\ref{sec:limits} lists limitations and Section~\ref{sec:conclusion} concludes; a final section (Section~\ref{sec:software}) documents the system architecture, the DevOps pipelines and the steps that reproduce the results.
 
 % ---------------------------------------------------------------- Fig. 1
 \begin{figure}[t]
@@ -640,12 +652,213 @@ The base paper's unit of analysis is the building and its test set is 20\% of th
 
 We reproduced the performance-class classification of Raymand et al.~\cite{raymand2023} on BDG2 with transparent, scale-free load-shape features that cannot encode consumption level or floor area. With the paper's random building split, four tree ensembles scored 0.595 to 0.607 weighted F1, in the same band as the paper's 0.604 to 0.622. A pre-specified, leakage-free attempt to improve on the paper did not succeed. We argue that substantially higher scores on this label require inputs built from its own ingredients. A ladder of stricter protocols showed that building-level weighted F1 falls from 0.73 to 0.77 with random rows to 0.59 with unseen buildings, and to 0.53 to 0.55 with unseen sites. The scores stay well above a use-type-only baseline (0.34) and a majority-class baseline (0.16). The step to unseen sites was small on average and not firmly separable from noise, but per-site results ranged from 0.05 to 0.86. To our knowledge, within the searches described above, no prior study has evaluated BDG2 performance-class classification with whole sites held out. Future work could repeat P3 over several seeds and with paired intervals, add the paper's pattern-based features, and test whether a few labelled buildings at a new site can correct failures such as Gator's.
 
-The study was carried out with DevOps practice: scripted command-line steps, version control on GitHub, two Docker containers started with Docker Compose, and GitHub Actions workflows that test and build the software on every push to the main branch and every pull request into it, and republish the static page on every push to main. This made the software build repeatable and the application runnable on another machine; the experiments are rerun with the commands listed in Section~\ref{sec:software}, not by CI.
+The study was carried out with DevOps practice: scripted command-line steps, version control on GitHub with feature branches and pull requests, three Docker containers (an Angular application behind nginx, a PHP API and a Python model service) started with Docker Compose, separate path-filtered GitHub Actions pipelines for each component, a combined integration and end-to-end gate that blocks deployment when it fails, and Ansible configuration of the running containers. \ifawsdeployed The gated job deployed the stack to AWS EC2 (Section~\ref{sec:ec2}).\else The AWS EC2 deployment is prepared as scripts and a gated job, and Section~\ref{sec:ec2} states its status.\fi{} This made the software build repeatable and the application runnable on another machine; the experiments are rerun with the commands listed in Section~\ref{sec:repro}, not by CI.
 
 % ======================================================================
-\section{Reproducibility and Software Availability}\label{sec:software}
+\section{System Architecture, DevOps Pipeline \& Reproducibility}\label{sec:software}
 
-All code, tests and result files are in the repository \url{https://github.com/MuhammadTalhaZafar10/devproj}. The data are the public BDG2 files (\code{electricity.csv}, \code{metadata.csv}, \code{weather.csv}) from the Kaggle distribution of Miller et al.~\cite{miller2020}. They are fetched with \code{python -m backend.scripts.fetch_data} and are not redistributed. From the repository root, the results are regenerated with these commands, in this order:
+All code, tests, pipeline definitions and result files are in the repository \url{https://github.com/MuhammadTalhaZafar10/devproj}. This section describes the software system that serves the trained model, the pipelines that build and test it, the deployment and configuration automation, and the commands that regenerate the research results. Section~\ref{sec:arch} to Section~\ref{sec:ansible} describe the system and its automation; Section~\ref{sec:repro} gives the reproduction commands; Section~\ref{sec:automation-limits} states what the automation does and does not show.
+
+\subsection{Multi-Technology Architecture}\label{sec:arch}
+
+The application has three tiers written in three technologies: an Angular 19 single-page application, a PHP 8.3 application programming interface (API) built on the Slim 4 framework with a SQLite database, and a Python service that loads the trained LightGBM model. Fig.~\ref{fig:deploy} shows how they are deployed.
+
+A request takes this path. The browser loads the compiled Angular application from nginx (port 80). Calls under \code{/api/} are forwarded by nginx to the PHP container, because the browser runs on the host computer and cannot resolve the Compose service names. The PHP API checks the bearer token, reads the building's stored sample week from the catalog file, and posts its 168 hourly readings to \code{http://ml-service:5000/predict}. The model service returns the class, the three probabilities and the six features that moved the result most. PHP stores the prediction under the signed-in user and returns it to the browser.
+
+The PHP API handles registration, login and logout (passwords stored with \code{password_hash}, sessions as opaque random tokens kept in SQLite), the building catalog (1,469 buildings, with filters for site, use and class, search and pagination), and per-user stored predictions. It also passes the model service's read-only routes (\code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}) and the stateless \code{/predict} through unchanged, and answers HTTP 502 when the model service is unreachable. The Angular application has a home page (stored results, a live classifier and a CSV upload with a plain-language explanation), login and registration pages, a searchable building catalog with a detail page, and a prediction history that requires login.
+
+The model stays in Python behind the PHP API for three reasons. The features, the leakage guard of Section~\ref{sec:features} and the SHAP-based explanation exist as tested Python code, and rewriting them in PHP would duplicate that logic and risk predictions that differ from the ones reported here. The model service has no database and no notion of users, so all state sits in one place. And the model service has no host port, so it can be called only from inside the Compose network.
+
+% ---------------------------------------------------------------- Fig. deploy
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  ctr/.style={blk, fill=cTable, text width=4.5cm, minimum height=1.15cm, font=\scriptsize},
+]
+\node[blk, fill=cEval, text width=4.5cm, font=\scriptsize] (br) at (0,0)
+  {\textbf{Web browser} on the host computer};
+\node[ctr, anchor=north] (fe) at ($(br.south)+(0,-0.8)$)
+  {\textbf{bdg2-frontend}: nginx 1.27, Angular 19 build\\ port 80 (host port 80)\\ forwards \texttt{/api/} to the PHP API};
+\node[ctr, anchor=north] (php) at ($(fe.south)+(0,-0.8)$)
+  {\textbf{bdg2-php}: PHP 8.3, Apache, Slim 4\\ port 80 (host port 8080)\\ users, tokens, catalog, predictions};
+\node[ctr, anchor=north] (ml) at ($(php.south)+(0,-0.8)$)
+  {\textbf{bdg2-ml}: Flask, gunicorn, LightGBM\\ port 5000 (not published)\\ model and explanation, no database};
+\node[blk, fill=cData, text width=2.45cm, font=\scriptsize, anchor=west] (st) at ($(php.east)+(0.95,0)$)
+  {\textbf{Host storage}\\ SQLite volume (users, predictions)\\[2pt] catalog file, read-only (1,469 buildings)};
+\draw[<->, draw=cLine, line width=0.7pt] (br.south) -- node[lbl, right] {HTTP, port 80} (fe.north);
+\draw[<->, draw=cLine, line width=0.7pt] (fe.south) -- node[lbl, right] {\texttt{/api/} (proxied)} (php.north);
+\draw[<->, draw=cLine, line width=0.7pt] (php.south) -- node[lbl, right] {HTTP to \texttt{ml-service}} (ml.north);
+\draw[<->, draw=cLine, line width=0.7pt] (php.east) -- node[lbl, above=1pt] {mounts} (st.west);
+\begin{scope}[on background layer]
+\node[draw=cMuted, dashed, line width=0.7pt, rounded corners=4pt, fit=(fe)(php)(ml),
+      inner xsep=7pt, inner ysep=6pt] (net) {};
+\end{scope}
+\node[font=\scriptsize\itshape, text=cMuted, anchor=north west, align=left]
+  at ($(net.north east)+(4pt,-2pt)$) {Docker bridge\\ network\\ \texttt{bdg2-net}};
+\end{tikzpicture}
+\caption{Deployment architecture. Docker Compose starts three containers on the bridge network \texttt{bdg2-net}. The browser reaches nginx on port 80 (and the PHP API directly on host port 8080); nginx forwards \texttt{/api/} to the PHP API, which calls the model service on port 5000, a port that is not published on the host. The SQLite database lives in a named volume and the building catalog is a read-only file mounted from the repository.}
+\label{fig:deploy}
+\end{figure}
+
+\subsection{Containers and Docker Compose}\label{sec:compose}
+
+One Dockerfile per service builds the three images (Table~\ref{tab:containers}). The frontend image is built in two stages, so that only the compiled files reach the final nginx image. The PHP image installs its Composer dependencies in a layer of their own, which is cached until \code{composer.lock} changes. The model-service image copies only the files the API needs (the model, its schema and three result files) and runs as a non-root user. The Compose file \code{compose.yaml} names the project \code{bdg2}, defines the bridge network \code{bdg2-net}, tags each image with the version \code{v1.0.0} and with \code{latest}, and starts the services in dependency order: the PHP container waits until the model service is healthy, and the frontend waits until the PHP container is healthy. Each service has a health check, listed in Table~\ref{tab:containers}.
+
+% ---------------------------------------------------------------- Table VIII
+\begin{table}[t]
+\centering
+\caption{Containers and technologies.}
+\label{tab:containers}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}L{1.2cm}YYY@{}}
+\toprule
+ & Frontend & PHP API & Model service\\
+\midrule
+Container & \code{bdg2-frontend} & \code{bdg2-php} & \code{bdg2-ml}\\
+\addlinespace
+Base image & \code{node:22-alpine} (build), \code{nginx:1.27-alpine} & \code{php:8.3-apache} & \code{python:3.11-slim}\\
+\addlinespace
+Main software & Angular 19, nginx & Slim 4, PDO SQLite, Composer 2 & Flask 3.1.3, gunicorn 23.0.0, LightGBM 4.7.0, scikit-learn 1.9.1\\
+\addlinespace
+Port & 80 (host 80) & 80 (host 8080) & 5000 (not published)\\
+\addlinespace
+Image size & 74.4~MB & 760~MB & 718~MB\\
+\addlinespace
+State & None & SQLite volume; catalog file mounted read-only & None; model file inside the image\\
+\addlinespace
+Health check & \code{wget} of \code{/} & PHP request to \code{/api/health} & Python request to \code{/health}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Configuration comes from environment variables with defaults, listed in \code{.env.example}: the image version (\code{APP_VERSION}), the two host ports (\code{FRONTEND_PORT}, \code{PHP_PORT}), the PHP settings (\code{APP_ENV}, \code{ML_SERVICE_URL}, \code{DB_PATH}, \code{CATALOG_PATH}, \code{CORS_ORIGINS}) and the model service's worker count (\code{WEB_CONCURRENCY}). The file holds no secrets, and the stack also starts without it. The whole system starts with one command, \code{docker compose up -d --build}, and stops with \code{docker compose down}. The image sizes in Table~\ref{tab:containers} and the container states come from \code{docker images} and \code{docker compose ps}, captured in \code{docs/evidence/}.
+
+\subsection{Decoupled CI Pipelines}\label{sec:cidecoupled}
+
+Development follows a branch model with \code{main}, \code{develop} and short-lived \code{feature/*} branches, merged through pull requests. Three GitHub Actions workflows check one component each. Each runs on pushes and pull requests to \code{main} and \code{develop}, and can also be started by hand. Each is restricted by a path filter, so that it runs only when its own component changes (Fig.~\ref{fig:cicd}).
+\begin{itemize}
+\item \code{backend-ci.yml} runs when \code{backend-php/} changes. On PHP 8.3 it validates \code{composer.json}, installs the dependencies from a cache, checks syntax with \code{php -l}, runs PHPStan at level 8 and PHPUnit (61 tests), and stores the JUnit report and the source archive as build artefacts.
+\item \code{frontend-ci.yml} runs when \code{frontend/} changes. On Node.js 22 it runs ESLint, the TypeScript compiler check, the Angular unit tests in headless Chrome (57 tests) and the production build, and stores the build.
+\item \code{ml-ci.yml} runs when \code{backend/} or \code{ml-service/} changes. On Python 3.12 it installs the requirements and runs \code{pytest backend/tests} (48 tests), which include the scale-invariance test of Section~\ref{sec:features}.
+\end{itemize}
+Each workflow has its own concurrency group, which cancels an older run of the same branch when a new commit arrives. Failure is isolated by design: a change that breaks only the PHP code fails \code{backend-ci.yml} and leaves the frontend and model-service pipelines unmarked, so the failing component is visible from the list of runs.
+
+\subsection{Combined Integration and E2E Quality Gate}\label{sec:gate}
+
+The component pipelines cannot show that the three services work together. A fourth workflow, \code{integration-e2e.yml}, has no path filter and runs on every push and pull request to \code{main} and \code{develop}. Its \code{e2e} job copies \code{.env.example} to \code{.env}, validates the Compose file, builds and starts all three containers, and waits up to five minutes until all three report healthy. It then runs the API smoke script \code{e2e/smoke.sh}, which makes ten checks: health through the PHP port and through the frontend proxy, the frontend page, registration, login, the building list, a building's detail with its 168-hour week, a stored prediction, the history that contains it and the pass-through \code{/api/results}. It finally runs eight Playwright tests in Chromium: registration, logout, a wrong password and login again; catalog listing, search and detail; classifying a catalog building and finding it in the history and through the API; and API checks for the health route, HTTP 401 without a token, pagination, prediction and (when an origin is configured) the CORS preflight. The job prints the container states and uploads the Playwright report and the smoke log.
+
+The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub does not start it unless every step of \code{e2e} succeeded, and it is conditioned on a push to \code{main}. A failing end-to-end test therefore blocks the deployment, and a pull request never deploys. The job belongs to the GitHub environment \code{production} and reads its target and key from repository secrets, which are not in the repository.
+
+% ---------------------------------------------------------------- Fig. CI/CD
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  full/.style={blk, text width=8.1cm},
+  wf/.style={blk, fill=cModel, text width=3.7cm, minimum height=1.25cm, font=\scriptsize},
+  grp/.style={draw=cMuted, dashed, line width=0.6pt, rounded corners=4pt, inner xsep=5pt, inner ysep=4pt},
+  gtitle/.style={font=\scriptsize\itshape, text=cMuted, anchor=south west, inner sep=1pt},
+]
+\def\dx{2.0}
+\node[full, fill=cEval] (dev) at (0,0)
+  {\textbf{Developer}: pushes a \texttt{feature/*} branch and opens a pull request into \texttt{develop}, later into \texttt{main}};
+\node[wf, anchor=north] (be) at ($(dev.south)+(-\dx,-1.0)$)
+  {\textbf{\texttt{backend-ci}}\\ \texttt{backend-php/**}\\ lint, PHPStan 8, PHPUnit};
+\node[wf, anchor=north] (fe) at ($(dev.south)+(\dx,-1.0)$)
+  {\textbf{\texttt{frontend-ci}}\\ \texttt{frontend/**}\\ ESLint, unit tests, build};
+\node[wf, anchor=north] (ml) at ($(be.south)+(0,-0.3)$)
+  {\textbf{\texttt{ml-ci}}\\ \texttt{backend/**}, \texttt{ml-service/**}\\ pytest};
+\node[wf, anchor=north, fill=cTable] (e2e) at ($(fe.south)+(0,-0.3)$)
+  {\textbf{\texttt{integration-e2e}}, job \texttt{e2e}\\ every change\\ Compose stack, smoke, Playwright};
+\begin{scope}[on background layer]
+\node[grp, fit=(be)(fe)(ml)(e2e)] (g1) {};
+\end{scope}
+\node[gtitle] at ($(g1.north west)+(3pt,1pt)$) {Pull requests and pushes};
+\node[full, fill=cData, anchor=north] (mrg) at ($(g1.south)+(0,-0.6)$)
+  {\textbf{Merge into \texttt{main}} after the checks pass (push to \texttt{main})};
+\node[wf, anchor=north, fill=cTable, text width=4.75cm] (dep) at ($(mrg.south)+(-1.6,-0.85)$)
+  {\textbf{\texttt{deploy} job}, \texttt{needs: e2e}\\ only on push to \texttt{main}\\ SSH to EC2, \texttt{docker compose up -d --build}, health poll};
+\node[wf, anchor=north, text width=2.45cm] (pg) at ($(mrg.south)+(2.85,-0.85)$)
+  {\textbf{\texttt{pages.yml}} (separate)\\ static Angular page to GitHub Pages};
+\draw[flow] (dev.south) -- (dev.south |- g1.north);
+\draw[flow] (g1.south) -- (mrg.north);
+\draw[flow] (mrg.south -| dep.north) -- (dep.north);
+\draw[flow, dashed] (mrg.south -| pg.north) -- (pg.north);
+\end{tikzpicture}
+\caption{Delivery workflow. Three path-filtered workflows check the PHP API, the Angular application and the Python model service; \texttt{integration-e2e.yml} runs on every change and starts all three containers. After the merge to \texttt{main}, the \texttt{deploy} job runs only if the \texttt{e2e} job passed. \texttt{pages.yml} publishes the static page to GitHub Pages independently of these checks.}
+\label{fig:cicd}
+\end{figure}
+
+\subsection{AWS EC2 Deployment}\label{sec:ec2}
+
+The target of the \code{deploy} job is one virtual machine on Amazon Web Services (AWS) Elastic Compute Cloud (EC2). The script \code{deploy/ec2_provision.sh} creates a key pair, a security group and one instance of type \ecInstanceType{} running Ubuntu 24.04 with a 16~GB gp3 disk, requires the instance metadata service to use tokens, and installs Docker Engine, the Compose plugin and 2~GB of swap on the first boot. The security group allows inbound ports 22 (from the deployer's public address when it can be determined), 80 and 443; the stack serves plain HTTP on port 80 only. The script \code{deploy/ec2_deploy.sh} clones the repository, writes an \code{.env} file that adds the instance address to \code{CORS_ORIGINS} and sets one model-service worker, runs \code{docker compose up -d --build}, waits for the three containers to become healthy and requests \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address. In the \code{deploy} job, the same \code{docker compose up -d --build} runs over SSH after the gate, and the job then polls \code{/api/health} up to 20 times at 6-second intervals. If the secret holding the target address is empty, the job reports that no target is configured and skips the deployment.
+
+\ifawsdeployed
+The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance and the facts measured during the deployment.
+\else
+The deployment scripts and the gated \code{deploy} job are prepared, but the instance had not been provisioned when this manuscript was compiled. Table~\ref{tab:ec2} therefore lists the planned specification only, and no deployment result or timing is reported.
+\fi
+
+% ---------------------------------------------------------------- Table EC2
+\begin{table}[t]
+\centering
+\caption{EC2 deployment\ifawsdeployed\else{} (planned; not yet provisioned)\fi.}
+\label{tab:ec2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}L{2.55cm}Y@{}}
+\toprule
+Item & Value\\
+\midrule
+Status & \ifawsdeployed Deployed\else Scripts and gated job prepared; instance not provisioned\fi\\
+\addlinespace
+Instance type & \ecPlanned{\ecInstanceType}\\
+\addlinespace
+Region & \ecPlanned{\ecRegion}\\
+\addlinespace
+System and disk & \ecPlanned{Ubuntu 24.04, 16~GB gp3 disk, 2~GB swap}\\
+\addlinespace
+Public address & \ifawsdeployed \ecPublicIP\else None yet\fi\\
+\addlinespace
+Inbound rules & \ecPlanned{port 22 (SSH, deployer's address), ports 80 and 443 (anywhere)}\\
+\addlinespace
+Containers & The same three containers and Compose file as on the development machine\\
+\addlinespace
+Deploy time (script start to three healthy containers) & \ifawsdeployed \ecDeployTime\else Not measured\fi\\
+\addlinespace
+Checks after deployment & Requests to \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ansible Configuration Management}\label{sec:ansible}
+
+Ansible installs and verifies a monitoring toolset in all three running containers in one execution. The inventory (\code{ansible/inventory.ini}) lists \code{bdg2-frontend}, \code{bdg2-php} and \code{bdg2-ml} in the group \code{app_containers} and connects with the \code{community.docker.docker} plugin, which runs \code{docker exec} on the local daemon, so no SSH server is needed in the containers. It connects as root, because the model-service image runs as a non-root user and installing packages needs root. The playbook \code{install_monitoring.yml} first lists which of \code{curl}, \code{htop} and \code{ps} are missing, installs only those, with \code{apt-get} on the Debian-based PHP and model images and with \code{apk} on the Alpine-based nginx image, and then runs each tool and asserts the output. Two of the images contain no Python, so fact gathering is switched off and every step uses the \code{raw} module with plain shell.
+
+Table~\ref{tab:ansible} gives the play recap of the two runs, saved in \code{ansible/playbook_run.log}. The first run, on fresh containers, changed each of the three hosts once. The second run, on the same containers, skipped the install task on all three and reported \code{changed=0}, which is the idempotence check. The packages live in each container's writable layer, so a recreated container needs the playbook again.
+
+% ---------------------------------------------------------------- Table Ansible
+\begin{table}[t]
+\centering
+\caption{Ansible play recap of the two runs. All hosts: unreachable 0, failed 0.}
+\label{tab:ansible}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYYYY@{}}
+\toprule
+ & \multicolumn{2}{c}{Run 1 (fresh)} & \multicolumn{2}{c}{Run 2 (repeat)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Host & ok & changed & ok & changed\\
+\midrule
+\code{bdg2-frontend} & 7 & 1 & 6 & 0\\
+\code{bdg2-php} & 7 & 1 & 6 & 0\\
+\code{bdg2-ml} & 7 & 1 & 6 & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reproducing the Research Results}\label{sec:repro}
+
+The data are the public BDG2 files (\code{electricity.csv}, \code{metadata.csv}, \code{weather.csv}) from the Kaggle distribution of Miller et al.~\cite{miller2020}. They are fetched with \code{python -m backend.scripts.fetch_data} and are not redistributed. From the repository root, the results are regenerated with these commands, in this order:
 
 {\raggedright
 \begin{enumerate}
@@ -658,88 +871,6 @@ All code, tests and result files are in the repository \url{https://github.com/M
 \end{enumerate}
 \par}
 
-% ---------------------------------------------------------------- Fig. deploy
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  ctr/.style={blk, fill=cTable, text width=3.4cm, minimum height=2.0cm},
-]
-\node[blk, fill=cEval, text width=3.4cm] (br) at (0,0)
-  {\textbf{Web browser}\\ on the host computer};
-\node[ctr, anchor=north] (fe) at ($(br.south)+(0,-1.3)$)
-  {\textbf{Frontend container}\\ nginx, port 4200\\ serves the built Angular app\\ forwards \texttt{/api/} to backend};
-\node[ctr, anchor=west] (be) at ($(fe.east)+(1.2,0)$)
-  {\textbf{Backend container}\\ gunicorn + Flask, port 5000\\ LightGBM model\\ (54 features)\\ non-root user; health check};
-\draw[<->, draw=cLine, line width=0.7pt] (br.south) -- (fe.north);
-\node[lbl, anchor=west] at ($(br.south)+(3pt,-0.22)$) {HTTP, port 4200};
-\draw[<->, draw=cLine, line width=0.7pt] (fe.east) -- node[lbl, above] {\texttt{/api/}} (be.west);
-\begin{scope}[on background layer]
-\node[draw=cMuted, dashed, line width=0.7pt, rounded corners=4pt, fit=(fe)(be),
-      inner xsep=6pt, inner ysep=5pt, yshift=5pt, minimum height=2.75cm] (net) {};
-\end{scope}
-\node[font=\scriptsize\itshape, text=cMuted, anchor=north east] at ($(net.north east)+(-4pt,-2pt)$)
-  {Docker Compose network};
-\end{tikzpicture}
-\caption{Deployment architecture: the two containers started by Docker Compose. The web server in the frontend container serves the built Angular application and forwards \texttt{/api/} requests to the Flask service in the backend container.}
-\label{fig:deploy}
-\end{figure}
-
-% ---------------------------------------------------------------- Fig. CI/CD
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  full/.style={blk, text width=8.1cm},
-  wf/.style={blk, fill=cModel, text width=2.45cm, minimum height=1.55cm, font=\scriptsize},
-  off/.style={blk, draw=cMuted, dashed, text=cMuted, text width=2.45cm, minimum height=1.55cm, font=\scriptsize},
-  grp/.style={draw=cMuted, dashed, line width=0.6pt, rounded corners=4pt, inner xsep=5pt, inner ysep=4pt},
-  gtitle/.style={font=\scriptsize\itshape, text=cMuted, anchor=south west, inner sep=1pt},
-]
-\def\dx{2.85}
-\node[full, fill=cEval] (dev) at (0,0)
-  {\textbf{Developer}: pushes a branch and opens a pull request into main};
-% pull-request stage
-\node[wf, anchor=north] (ci1) at ($(dev.south)+(-\dx,-0.95)$)
-  {\textbf{\texttt{ci.yml}}\\ backend tests;\\ Angular build};
-\node[wf, anchor=north] (db1) at ($(dev.south)+(0,-0.95)$)
-  {\textbf{\texttt{docker-build.yml}}\\ build both images; start with Compose; smoke tests};
-\node[off, anchor=north] (pg1) at ($(dev.south)+(\dx,-0.95)$)
-  {\textbf{\texttt{pages.yml}}\\ not run on pull requests};
-\begin{scope}[on background layer]
-\node[grp, fit=(ci1)(db1)(pg1)] (g1) {};
-\end{scope}
-\node[gtitle] at ($(g1.north west)+(3pt,1pt)$) {GitHub Actions on the pull request};
-% merge
-\node[full, fill=cData, anchor=north] (mrg) at ($(g1.south)+(0,-0.6)$)
-  {\textbf{Merge into main} after the checks pass (push to main)};
-% main stage
-\node[wf, anchor=north] (ci2) at ($(mrg.south)+(-\dx,-0.95)$)
-  {\textbf{\texttt{ci.yml}}\\ backend tests;\\ Angular build};
-\node[wf, anchor=north] (db2) at ($(mrg.south)+(0,-0.95)$)
-  {\textbf{\texttt{docker-build.yml}}\\ build both images; start with Compose; smoke tests};
-\node[wf, anchor=north] (pg2) at ($(mrg.south)+(\dx,-0.95)$)
-  {\textbf{\texttt{pages.yml}}\\ publishes the static page to GitHub Pages (no backend)};
-\begin{scope}[on background layer]
-\node[grp, fit=(ci2)(db2)(pg2)] (g2) {};
-\end{scope}
-\node[gtitle] at ($(g2.north west)+(3pt,1pt)$) {GitHub Actions on the push to main};
-% arrows
-\draw[flow] (dev.south) -- (dev.south |- g1.north);
-\draw[flow] (g1.south) -- (mrg.north);
-\draw[flow] (mrg.south) -- (mrg.south |- g2.north);
-\end{tikzpicture}
-\caption{CI/CD workflow. A pull request into main triggers \texttt{ci.yml} and \texttt{docker-build.yml}; after the merge, both run again on the push to main and \texttt{pages.yml} publishes the static page. The GitHub Pages workflow runs on pushes to the main branch (or when started by hand), not on pull requests, and publishes a static page without a backend.}
-\label{fig:cicd}
-\end{figure}
-
-
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.64\textwidth, trim=40 30 60 20, clip]{figures/fig11_docker_run.png}
-\caption{The application served by the Docker containers after the ``Classify this week'' button was pressed: the page reports that the backend is running, and the model's prediction (Low, 99\%) matches the class computed from the building's consumption per square metre.}
-\label{fig:dockerrun}
-\end{figure*}
-
 Seeds are as follows:
 \begin{itemize}
 \item Week sampling for the 100,000-row table: 42.
@@ -750,165 +881,135 @@ Seeds are as follows:
 \item Bootstrap: 0.
 \end{itemize}
 
-Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, numpy 2.4.6 and pandas 3.1.1. Hardware: 4 CPU cores, 6~GB memory, no GPU.
+Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, numpy 2.4.6 and pandas 3.1.1; the containers use PHP 8.3, Node.js 22 and Angular 19. Hardware: 4 CPU cores, 6~GB memory, no GPU.
 
-The test suite includes the scale-invariance test of Section~\ref{sec:features}; 48 backend tests and 12 frontend tests passed locally. A Flask API (\code{/health}, \code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}, \code{/predict}) serves the model; \code{/predict} accepts 168 hourly readings or the 54 features and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. An Angular page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a comma-separated values (CSV) file, showing those reasons in plain language. On 30 held-out single weeks the API returned the correct class 14 times (47\%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
-
-\subsection{Containerised Deployment and Continuous Integration}\label{sec:deploy}
-
-The study's software was packaged so that it can be built and run on another machine without installing its Python or Node.js dependencies by hand. This subsection describes the architecture, the container configuration, the continuous integration (CI) workflows and the evidence that they work.
-
-\textbf{Architecture.} The application has two parts that communicate over a JSON application programming interface (API): an Angular single-page application and a Flask service that loads the trained LightGBM model. Fig.~\ref{fig:deploy} shows how they are deployed. The browser talks only to the frontend container; requests under \code{/api/} are forwarded by the web server to the backend over the network that Docker Compose creates. This was necessary because the browser runs on the host computer and cannot resolve the Compose service name of the backend. Table~\ref{tab:containers} lists the containers and technologies.
-
-
-
-% ---------------------------------------------------------------- Table VIII
-\begin{table}[t]
-\centering
-\caption{Containers and technologies.}
-\label{tab:containers}
-\footnotesize
-\begin{tabularx}{\columnwidth}{@{}L{1.45cm}YY@{}}
-\toprule
- & Backend & Frontend\\
-\midrule
-Base image & \code{python:3.11-slim} & \code{node:22-alpine} (build), \code{nginx:1.27-alpine} (run)\\
-\addlinespace
-Main software & Flask 3.1.3, gunicorn 23.0.0, LightGBM 4.7.0, scikit-learn 1.9.1 & Angular 19, nginx\\
-\addlinespace
-Port & 5000 & 4200\\
-\addlinespace
-Notes & Runs as a non-root user; has a health check; image 718~MB & Two-stage build; only the compiled files reach the final image of 74~MB\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The Compose file starts the frontend only after the backend reports healthy. The backend's build context is defined by a whitelist ignore file, so datasets, notebooks, documents and virtual environments cannot enter the image. The served model file (1.4~MB, trained on public data) is stored in the repository so that the image works without a training step; the training data are not included. The stack is started with \code{docker compose up --build} and stopped with \code{docker compose down}.
-
-\textbf{Continuous integration.} The repository, \url{https://github.com/MuhammadTalhaZafar10/devproj}, has three GitHub Actions workflows. \code{ci.yml} runs the backend tests and builds the Angular application. \code{docker-build.yml} runs on every push and pull request to the main branch: it validates the Compose file, builds both images, starts the containers, waits for the backend health check, and then requests the health endpoint, a prediction, the stored results, the frontend page and the health endpoint through the frontend proxy, failing if any request fails. \code{pages.yml} publishes the static page to GitHub Pages. Fig.~\ref{fig:cicd} shows when each workflow runs.
-
-
-
-
-
-\textbf{Verification.} Table~\ref{tab:verify} lists the evidence. Fig.~\ref{fig:dockerrun} shows the page served by the containers on the development machine after a prediction request.
+The test suites are listed in Table~\ref{tab:verify}; the Python suite includes the scale-invariance test of Section~\ref{sec:features}. The model service (\code{/health}, \code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}, \code{/predict}) accepts 168 hourly readings or the 54 features at \code{/predict} and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. The Angular home page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a comma-separated values (CSV) file, showing those reasons in plain language (Fig.~\ref{fig:upload}). On 30 held-out single weeks the API returned the correct class 14 times (47\%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
 
 % ---------------------------------------------------------------- Table IX
-\begin{table}[!htbp]
+\begin{table*}[t]
 \centering
-\caption{Verification of the containerised deployment.}
+\caption{Verification evidence for the system.}
 \label{tab:verify}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\columnwidth}{@{}L{2.35cm}L{2.6cm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{4.6cm}Y@{}}
 \toprule
 Check & Where & Result\\
 \midrule
-Run without Docker & Development machine, \code{python -m backend.app} & \code{/health} and \code{/predict} answered; 14 of 30 held-out single weeks classified correctly\\
+Three containers running & Development machine, \code{docker compose ps} (\code{docs/evidence/docker_compose_ps.txt}) & All three up and healthy for 10 minutes; frontend on host port 80, PHP API on host port 8080, model service on 5000 inside the network only\\
 \addlinespace
-Build both images & Development machine (Docker Engine 29.10.1, Compose 5.8.1) & Succeeded in 4~min 50~s\\
+Image sizes and tags & Development machine, \code{docker images} (\code{docs/evidence/docker_images.txt}) & Frontend 74.4~MB, PHP 760~MB, model service 718~MB; each tagged \code{v1.0.0} and \code{latest}\\
 \addlinespace
-Containers running & Development machine, \code{docker compose ps} & Both up; backend healthy\\
+PHP API checks & Development machine, \code{composer test} and \code{composer stan} (the commands run by \code{backend-ci}) & PHPUnit: 61 tests passed (353 assertions); PHPStan level 8: no errors\\
 \addlinespace
-Prediction through the frontend proxy & Development machine & HTTP 200; class Low with probability 0.994 for a test record whose class is Low\\
+Frontend and model-service suites & The commands run by \code{frontend-ci} and \code{ml-ci} & 57 Angular unit tests with ESLint; 48 pytest tests\\
 \addlinespace
-Docker workflow on pull request 15 & GitHub-hosted runner (run 48704658390) & Passed in 54~s, of which the image build took 39~s\\
+API smoke script and browser tests & \code{e2e/smoke.sh} (10 checks) and \code{e2e/tests} (8 Playwright tests), run by the \code{e2e} job & Defined in the repository and run by the integration gate; outcomes are recorded by the runs below\\
 \addlinespace
-Docker workflow on the main branch & GitHub-hosted runner (run 48704846653, commit \code{488e9e7}) & Passed\\
+Ansible, first run on fresh containers & Development machine, \code{ansible/playbook_run.log} & \code{ok=7 changed=1 unreachable=0 failed=0} on all three hosts; curl, htop and ps verified\\
 \addlinespace
-Test workflow and page deployment, same commit & GitHub-hosted runner (runs 48704846601, 48704846606) & Both passed\\
+Ansible, second run & Same containers, same log & \code{ok=6 changed=0 unreachable=0 failed=0 skipped=1} on all three hosts\\
 \addlinespace
-All three workflows after the upload, site chart and explanation features were added & GitHub-hosted runner (commit \code{32a87fb}) & All passed\\
-\addlinespace
-All three workflows after the container was made configurable for hosting & GitHub-hosted runner (commit \code{3a32b4e}) & All passed\\
+GitHub Actions runs & GitHub-hosted runners & \ciRunsNote\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
-
-
+% ---------------------------------------------------------------- Fig. upload
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.62\textwidth, trim=60 175 60 0, clip]{figures/fig12_upload.png}
-\caption{The containerised application after the later additions: a user's own CSV file with one week of readings is classified, and the features that moved the result are listed in plain language.}
+\caption{The CSV upload and explanation feature of the Angular home page: a user's own file with one week of readings is classified and the features that moved the result are listed in plain language. The screenshot was taken from an earlier build of the page; the upload component and the explanation panel are unchanged in the current home page.}
 \label{fig:upload}
 \end{figure*}
 
-\textbf{Issues met and how they were resolved.} Table~\ref{tab:issues} records the problems found while preparing the deployment, and the design points that were handled in advance.
+% Enable when the screenshot has been added to figures/.
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{figures/ui_catalog.png}
+%\caption{The building catalog page of the running stack: buildings served by the PHP API, with site, use and class filters, search and pagination. A row opens the building's detail page, from which a prediction is requested and stored.}
+%\label{fig:uicatalog}
+%\end{figure}
 
-\begin{table}[!htbp]
+% Enable when the screenshot has been added to figures/.
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{figures/ci_green.png}
+%\caption{The GitHub Actions page of the repository showing the component pipelines (PHP, Angular, model service) and the integration and E2E quality gate as listed by GitHub.}
+%\label{fig:cigreen}
+%\end{figure}
+
+\textbf{Design points and constraints.} Table~\ref{tab:issues} lists design points that the repository files record, together with the limitation that remains open.
+
+\begin{table}[t]
 \centering
-\caption{Deployment issues and resolutions.}
+\caption{Design points and limitations recorded in the repository.}
 \label{tab:issues}
 \footnotesize
 \begin{tabularx}{\columnwidth}{@{}YY@{}}
 \toprule
-Issue & Resolution\\
+Issue & Handling\\
 \midrule
-The development machine initially had no running Docker engine & Docker Desktop was installed and started before the local verification\\
+nginx fails to start when the name of the PHP container cannot yet be resolved & The upstream is held in a variable and resolved per request through Docker's embedded DNS, so nginx starts first and follows a recreated container\\
 \addlinespace
-The access token used for pushing was not permitted to create workflow files, so the first push was rejected & A token with permission to write workflows was issued\\
+The PHP image contains only a three-building test fixture as catalog & The real catalog (1,469 buildings) is mounted read-only from the repository checkout\\
 \addlinespace
-The trained model file was excluded from version control, so an image built from the repository would have had no model & The 1.4~MB model file was added to the repository\\
+Two of the three images contain no Python, so most Ansible modules cannot run & The playbook uses the \code{raw} module with shell commands and chooses \code{apt-get} or \code{apk}\\
 \addlinespace
-By default the Flask service listens only on the local interface, which is unreachable from outside a container (handled in advance) & The container runs the service with gunicorn bound to all interfaces\\
+The model-service image runs as a non-root user, which cannot install packages & The inventory connects as root\\
 \addlinespace
-LightGBM needs a system library that the slim Python image lacks (handled in advance) & The library (\code{libgomp1}) is installed in the backend image\\
+Packages installed by Ansible are lost when a container is recreated & Open: the playbook has to be run again; it is not part of the pipelines\\
+\addlinespace
+The AWS scripts were written without access to an AWS account & Run step by step the first time, as the deployment README advises\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{What this does and does not show.} A passing workflow shows that the two images build on a clean machine, that the containers start, and that the smoke-test requests succeed. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is publicly deployed: the containers run only on the developer's machine and, briefly, on the CI runner. There is no continuous deployment of the backend. The repository also contains a configuration for a free hosting service (\code{render.yaml}); no public deployment of the backend is reported here. The public GitHub Pages site serves the static results; its live classification works only when a backend is running locally.
+\subsection{What the Automation Does and Does Not Show}\label{sec:automation-limits}
 
-\subsection{DevOps Practices: How They Were Used and How They Helped}\label{sec:devops}
+A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalog, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2; on EC2 the only automated check is the health poll after the deployment.
+\ifawsdeployed
+The measurements in Table~\ref{tab:ec2} describe one deployment on one instance.
+\else
+No AWS deployment is claimed here: the scripts, the gated \code{deploy} job and its secrets-based target are prepared, and Table~\ref{tab:ec2} is a plan.
+\fi
+The Ansible recap shows that the playbook is idempotent on running containers, not that the monitoring tools are used anywhere in the pipeline. The public GitHub Pages site serves the static build, so its live classification and catalog need a running backend. The experiments themselves are rerun with the commands of Section~\ref{sec:repro}, not by CI.
 
+\subsection{DevOps Tools and Their Contribution}\label{sec:devops}
 
-
-DevOps practice means that building, testing and releasing software are scripted and repeated automatically, not done by hand. Table~\ref{tab:devops} summarises which practices were used in this study and what each one contributed.
+Table~\ref{tab:devops} summarises the practices and tools used in this study and what each contributed.
 
 % ---------------------------------------------------------------- Table XI
 \begin{table}[!htbp]
 \centering
 \caption{DevOps tools, their use in this study and their contribution.}
 \label{tab:devops}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\columnwidth}{@{}L{1.55cm}YY@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}L{1.45cm}YY@{}}
 \toprule
 Tool or practice & How it was used & How it helped\\
 \midrule
-Command-line interface (CLI) & Data preparation, training, tests, figures, the paper build and the containers are all run as terminal commands, for example \code{python -m backend.scripts.run_cls_reproduction}, \code{pytest}, \code{npm run build} and \code{docker compose up} & Every result can be regenerated by repeating the listed commands, with no manual notebook steps\\
+Command-line interface (CLI) & Data preparation, training, tests, figures, the paper build, the containers and the playbook are all run as terminal commands, for example \code{python -m backend.scripts.run_cls_reproduction}, \code{composer test}, \code{npm run build} and \code{docker compose up} & Every result can be regenerated by repeating the listed commands, with no manual notebook steps\\
 \addlinespace
-Git & One repository at the project root holds the code, results, deployment files and paper; each change is a commit & Changes are traceable and reversible; the earlier version of the project was kept on an archive branch when it was replaced\\
+Git, GitHub and pull requests & One repository holds the code, results, pipeline definitions, deployment files and paper; branches \code{main}, \code{develop} and \code{feature/*}, merged through pull requests & Changes are traceable and reversible, and \code{main} is changed only by merges whose checks have run\\
 \addlinespace
-GitHub and pull requests & The container work was developed on a separate branch and merged through pull request 15 after its checks passed & The main branch and the public page were not at risk while the container build was still unproven\\
+Composer, PHPStan and PHPUnit & Composer installs the PHP dependencies from a lock file; PHPStan analyses the code at level 8; PHPUnit tests the API in process against a temporary SQLite file and a fake model client & Type errors and API regressions are found without starting the model service\\
 \addlinespace
-Docker & The backend and frontend are each built into an image with fixed software versions & Another machine with Docker can run the application without installing Python or Node.js, using pinned versions (Table~\ref{tab:containers})\\
+Angular CLI, ESLint and pytest & The Angular CLI builds and tests the frontend and ESLint checks it; pytest tests the Python package and service & Each component has a fast check of its own\\
 \addlinespace
-Docker Compose & One file describes both containers and starts the frontend only after the backend is healthy & A single command replaces two terminals and a manual start order\\
+Docker and Docker Compose & Each service is built into an image with pinned base images; one file defines the network, the volume, the start order and the health checks & Another machine with Docker runs the whole system with one command (Table~\ref{tab:containers})\\
 \addlinespace
-GitHub Actions & Three workflows run automatically: tests and frontend build; container build with smoke tests; publication of the static page & Each push to main and each pull request is checked on a clean machine, so a change that only works on the developer's computer is noticed; the public page updates without manual copying\\
+GitHub Actions & Three path-filtered component workflows, the combined integration and E2E gate with its gated deploy job, and the page workflow (Fig.~\ref{fig:cicd}) & A failure points to one component; no deployment follows a failing end-to-end test; the public page updates without manual copying\\
+\addlinespace
+Playwright and the smoke script & Browser and API tests of the running three-container stack & Faults that only appear when the services are connected, such as a wrong proxy path, are caught\\
+\addlinespace
+Ansible & Inventory of the three containers over \code{docker exec}; an idempotent playbook that installs and verifies \code{curl}, \code{htop} and \code{ps} & The same configuration is applied to all containers in one command and a repeat run changes nothing (Table~\ref{tab:ansible})\\
+\addlinespace
+AWS EC2 & Provisioning and deploy scripts and a deploy job gated on the E2E job (Section~\ref{sec:ec2}) & \ifawsdeployed The stack runs on a cloud instance reachable over the internet\else Prepared: the system can be moved to a cloud instance with two scripts or by a merge to \code{main}\fi\\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-
-
-\textbf{An example of the cycle.} The CSV upload, the site chart and the prediction explanations were added after the first deployment. They were written with new tests, run and checked in the rebuilt containers on the development machine (Fig.~\ref{fig:upload}), committed and pushed. The three workflows then rebuilt and tested the application on GitHub's machines and republished the page.
-
-
-
-Fig.~\ref{fig:actions} shows the results of the workflow runs as listed on GitHub.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth, trim=330 20 24 80, clip]{figures/fig13_actions.png}
-\caption{The GitHub Actions page of the repository: the test, container-build and page-deployment workflows passing after successive pushes.}
-\label{fig:actions}
-\end{figure}
-
-\textbf{What automation did not catch.} A later manual test found that the containerised backend rejected requests coming from the public GitHub Pages site, because that address was missing from the list of allowed origins. All workflows had passed, since the smoke tests call the backend from the same machine. The setting was corrected in the backend image. The frontend unit tests are also run locally only; the test workflow builds the frontend but does not run them.
-
 
 % ======================================================================
 % Appendix tables are defined before the appendices so that they float to the

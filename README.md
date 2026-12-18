@@ -268,7 +268,6 @@ starts it unless every smoke check and Playwright test passed. The job reads the
 
 | Integration and E2E gate | Actions overview |
 |---|---|
-| ![integration-e2e.yml run](docs/evidence/ci_integration_e2e.png) | ![Actions overview](docs/evidence/actions_overview.png) |
 
 Application screenshots: ![Building catalog](docs/evidence/ui_catalog.png) ![Prediction result](docs/evidence/ui_prediction.png)
 
