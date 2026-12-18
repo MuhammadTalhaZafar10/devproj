@@ -55,3 +55,15 @@ docs/paper/paper.html
 
 # Local task board for the side pane
 .capstone/
+
+# Capstone paper folder
+!paper/Journal_Manuscript.pdf
+!paper/figures/*.pdf
+paper/main.pdf
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.log
+paper/*.out
