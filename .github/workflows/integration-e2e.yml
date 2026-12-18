@@ -1,0 +1,161 @@
+name: Integration and E2E Quality Gate
+
+# Combined CI/CD workflow. The `e2e` job starts all three containers with Docker
+# Compose and runs the API smoke script plus the Playwright browser tests.
+# The `deploy` job has `needs: e2e`, so GitHub never starts it unless every E2E
+# assertion passed. That dependency is the deployment gate: a failing E2E test
+# blocks the deploy. Deploy only runs on a push to main.
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Docker Compose stack + E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare environment file
+        run: |
+          if [ -f .env.example ]; then cp .env.example .env; fi
+
+      - name: Validate the Compose file
+        run: docker compose config --quiet
+
+      - name: Build and start all containers
+        run: docker compose up -d --build
+
+      - name: Wait for all containers to be healthy
+        run: |
+          deadline=$((SECONDS + 300))
+          while true; do
+            all_ok=true
+            for c in bdg2-ml bdg2-php bdg2-frontend; do
+              s=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$c" 2>/dev/null || echo missing)
+              echo "$c: $s"
+              [ "$s" = "healthy" ] || all_ok=false
+            done
+            if $all_ok; then echo "All containers healthy."; break; fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "Timed out waiting for healthy containers."; exit 1
+            fi
+            echo "--"; sleep 5
+          done
+
+      - name: API smoke test (curl)
+        run: bash e2e/smoke.sh 2>&1 | tee smoke.log
+        env:
+          FRONTEND_URL: http://localhost
+          PHP_URL: http://localhost:8080
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install E2E dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: e2e
+        run: npx playwright test
+        env:
+          E2E_BASE_URL: http://localhost
+          CI: 'true'
+
+      - name: Container status
+        if: always()
+        run: docker compose ps
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-log
+          path: smoke.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  deploy:
+    name: Deploy to EC2 (only after E2E passes)
+    needs: e2e
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Check the deployment target
+        id: target
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          if [ -z "$EC2_HOST" ]; then
+            echo "Deployment target not configured, skipping."
+            echo "::notice::deployment target not configured, skipping"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Redeploy over SSH
+        if: steps.target.outputs.configured == 'true'
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$EC2_USER@$EC2_HOST" \
+            'cd ~/devproj && git fetch --all && git checkout main && git reset --hard origin/main && docker compose up -d --build && docker compose ps'
+
+      - name: Verify the deployed API
+        if: steps.target.outputs.configured == 'true'
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "http://$EC2_HOST/api/health" | grep -Eq '"status": ?"ok"'; then
+              echo "Deployed API is healthy."; exit 0
+            fi
+            echo "attempt $i: not ready yet"; sleep 6
+          done
+          echo "Deployed API did not report ok."; exit 1
