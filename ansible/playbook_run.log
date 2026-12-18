@@ -1,0 +1,17 @@
+$ cd ansible && ../.venv/bin/ansible-playbook install_monitoring.yml    # RUN 1 (fresh containers)
+/home/tzafar632/jc/.venv/lib/python3.11/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Install and verify monitoring tools in all application containers] *******
+
+TASK [Pre-check - find which tools are missing] ********************************
+ok: [bdg2-frontend]
+ok: [bdg2-ml]
+ok: [bdg2-php]
+
+TASK [Work out the packages to install] ****************************************
+ok: [bdg2-frontend]
+ok: [bdg2-php]
+ok: [bdg2-ml]
+
+TASK [Install the missing packages (apt-get on Debian, apk on Alpine)] *********
