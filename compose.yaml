@@ -1,17 +1,96 @@
+# BDG2 capstone stack: Angular/nginx frontend -> PHP API -> Python ML service.
+# Start everything with one command:   docker compose up -d --build
+# Configuration comes from environment variables (see .env.example); every one has a default,
+# so the stack also starts without a .env file.
+
+name: bdg2
+
 services:
-  backend:
+  ml-service:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: bdg2-backend
+      context: .                           # repository root: the Python package lives in backend/
+      dockerfile: ml-service/Dockerfile
+      tags:
+        - bdg2-ml-service:latest
+    image: bdg2-ml-service:${APP_VERSION:-v1.0.0}
+    container_name: bdg2-ml
+    restart: unless-stopped
+    environment:
+      PORT: "5000"
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      # MODEL_PATH is fixed in the image (/app/backend/models/cls_model.joblib); see ml-service/README.md.
+    # Internal only: no "ports", reachable from the other services as http://ml-service:5000.
+    expose:
+      - "5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    networks:
+      - bdg2-net
+
+  backend-php:
+    build:
+      context: ./backend-php
+      tags:
+        - bdg2-backend-php:latest
+    image: bdg2-backend-php:${APP_VERSION:-v1.0.0}
+    container_name: bdg2-php
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      ML_SERVICE_URL: ${ML_SERVICE_URL:-http://ml-service:5000}
+      DB_PATH: ${DB_PATH:-/var/www/storage/app.sqlite}
+      CATALOG_PATH: ${CATALOG_PATH:-/var/www/data/buildings_catalog.json}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:4200,http://127.0.0.1}
     ports:
-      - "5000:5000"
+      - "${PHP_PORT:-8080}:80"
+    volumes:
+      - php-storage:/var/www/storage       # SQLite database (users, predictions) survives rebuilds
+      # The real catalog (1469 buildings) replaces the 3-building test fixture baked into the image.
+      # It is read from the repository checkout, so it works on any server that has cloned the repo.
+      - ./dataset/buildings_catalog.json:/var/www/data/buildings_catalog.json:ro
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/health') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - bdg2-net
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      tags:
+        - bdg2-frontend:latest
+    image: bdg2-frontend:${APP_VERSION:-v1.0.0}
     container_name: bdg2-frontend
+    restart: unless-stopped
     ports:
-      - "4200:4200"
+      - "${FRONTEND_PORT:-80}:80"
     depends_on:
-      backend:
+      backend-php:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - bdg2-net
+
+networks:
+  bdg2-net:
+    name: bdg2-net
+    driver: bridge
+
+volumes:
+  php-storage:
+    name: bdg2-php-storage
