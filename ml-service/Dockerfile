@@ -1,5 +1,7 @@
-# Backend image. Build context is the repository root (see compose.yaml):
-#   docker build -f backend/Dockerfile -t bdg2-backend .
+# ML inference service image (Flask + LightGBM behind gunicorn).
+# The Python package lives in backend/, so the build context is the repository root
+# (the root .dockerignore whitelists exactly the files this image needs):
+#   docker build -f ml-service/Dockerfile -t bdg2-ml-service .
 FROM python:3.11-slim
 
 # LightGBM needs the OpenMP runtime, which the slim image does not include.
@@ -23,8 +25,9 @@ EXPOSE 5000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=5 \
     CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.getenv('PORT','5000'), timeout=2)"
 
-# The browser reaches this API through the frontend's /api proxy, or directly from the GitHub Pages site
-# when this container runs on the viewer's own computer.
+# This service is internal: the PHP API calls it over the Compose network, so CORS only matters for
+# direct access from a browser (for example the GitHub Pages site talking to a local container).
 ENV CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200,https://muhammadtalhazafar10.github.io
 # A hosting service sets PORT; WEB_CONCURRENCY lowers the worker count on small machines.
+# The model path is fixed in the image (/app/backend/models/cls_model.joblib).
 CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-5000} --workers ${WEB_CONCURRENCY:-2} --access-logfile - backend.app:app"]
