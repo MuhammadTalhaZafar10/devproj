@@ -1,0 +1,6 @@
+bdg2-backend-php:latest   0370cbdbc436        760MB          189MB   U    
+bdg2-backend-php:v1.0.0   0370cbdbc436        760MB          189MB   U    
+bdg2-frontend:latest      63d2c6545a5a       74.4MB         21.1MB   U    
+bdg2-frontend:v1.0.0      63d2c6545a5a       74.4MB         21.1MB   U    
+bdg2-ml-service:latest    9e69544b00e2        718MB          164MB   U    
+bdg2-ml-service:v1.0.0    9e69544b00e2        718MB          164MB   U    
