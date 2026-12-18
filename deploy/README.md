@@ -7,7 +7,7 @@ without live AWS access, so run them step by step the first time and read their 
     export AWS_ACCESS_KEY_ID=...          # from your AWS account / Learner Lab
     export AWS_SECRET_ACCESS_KEY=...
     export AWS_SESSION_TOKEN=...          # only for temporary credentials (Learner Lab)
-    export AWS_REGION=us-east-1           # optional, this is the default
+    export AWS_REGION=us-east-1           # optional, this is the default (the 2026-12-18 deployment used ap-southeast-2)
 
     ./deploy/ec2_provision.sh             # key pair, security group, instance; prints id and public IP
     ./deploy/ec2_deploy.sh <public-ip>    # clone, write .env, docker compose up -d --build, check URLs
