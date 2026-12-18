@@ -13,6 +13,31 @@ research is written up as an IEEE Transactions-format manuscript in `paper/`.
 
 Research and teaching prototype. It is not an energy audit and must not drive investment or compliance decisions.
 
+## Quick links for grading
+
+| What | Link |
+|---|---|
+| **Live application on AWS EC2** | <http://3.25.146.207/> |
+| Live PHP API health (shows the model service reachable) | <http://3.25.146.207/api/health> |
+| Live PHP API: building catalog | <http://3.25.146.207/api/buildings?per_page=5> |
+| GitHub repository | <https://github.com/MuhammadTalhaZafar10/devproj> |
+| All pipeline runs (Actions) | <https://github.com/MuhammadTalhaZafar10/devproj/actions> |
+| Pipeline 1: PHP backend CI | [backend-ci.yml](.github/workflows/backend-ci.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612581) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/backend-ci.yml) |
+| Pipeline 2: frontend CI | [frontend-ci.yml](.github/workflows/frontend-ci.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612631) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/frontend-ci.yml) |
+| Pipeline 3: combined E2E quality gate | [integration-e2e.yml](.github/workflows/integration-e2e.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612670) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/integration-e2e.yml) |
+| Pull requests (feature → develop → main) | <https://github.com/MuhammadTalhaZafar10/devproj/pulls?q=is%3Apr+is%3Amerged> |
+| Branches (`main`, `develop`, `feature/*`) | <https://github.com/MuhammadTalhaZafar10/devproj/branches/all> |
+| PHP backend | [backend-php/](backend-php/) · [Dockerfile](backend-php/Dockerfile) · [tests](backend-php/tests/) |
+| Frontend (Angular) | [frontend/](frontend/) · [Dockerfile](frontend/Dockerfile) |
+| ML service (Python) | [ml-service/](ml-service/) · [Dockerfile](ml-service/Dockerfile) |
+| Docker Compose and environment | [compose.yaml](compose.yaml) · [.env.example](.env.example) |
+| End-to-end tests | [e2e/](e2e/) |
+| Dataset and data dictionary | [dataset/](dataset/) · [DATA_DICTIONARY.md](dataset/DATA_DICTIONARY.md) |
+| Ansible | [inventory.ini](ansible/inventory.ini) · [install_monitoring.yml](ansible/install_monitoring.yml) · [run log](ansible/playbook_run.log) |
+| AWS deploy scripts and proof | [deploy/](deploy/) · [instance facts](deploy/ec2_state.env) · [deploy check output](docs/evidence/aws_deploy_check.txt) |
+| Journal manuscript (PDF) | [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) · [LaTeX source](paper/main.tex) |
+| Screenshots and evidence | [docs/evidence/](docs/evidence/) |
+
 ## Table of contents
 
 1. [Research Contribution & Dataset](#1-research-contribution--dataset)
