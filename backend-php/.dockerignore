@@ -1,0 +1,16 @@
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+*.sqlite
+*.sqlite-journal
+storage/
+.env
+.env.*
+.git
+.gitignore
+.idea/
+.vscode/
+tests/
+Dockerfile
+.dockerignore
+README.md

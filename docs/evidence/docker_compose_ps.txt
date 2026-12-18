@@ -1,0 +1,4 @@
+NAME            IMAGE                     COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+bdg2-frontend   bdg2-frontend:v1.0.0      "/docker-entrypoint.…"   frontend      10 minutes ago   Up 10 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+bdg2-ml         bdg2-ml-service:v1.0.0    "sh -c 'exec gunicor…"   ml-service    10 minutes ago   Up 10 minutes (healthy)   5000/tcp
+bdg2-php        bdg2-backend-php:v1.0.0   "docker-php-entrypoi…"   backend-php   10 minutes ago   Up 10 minutes (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp

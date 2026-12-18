@@ -1,0 +1,88 @@
+name: Backend CI (PHP)
+
+# Runs only when backend-php/ (or this file) changes, so a PHP failure is reported
+# here and never touches the frontend pipeline.
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend-php/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend-php/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: Lint, static analysis, PHPUnit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend-php
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, curl
+          coverage: none
+          tools: composer:v2
+
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('backend-php/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Validate composer.json
+        run: composer validate
+
+      - name: Install dependencies (composer install)
+        run: composer install --prefer-dist --no-progress
+
+      - name: Syntax check (php -l)
+        run: composer lint
+
+      - name: Static analysis (PHPStan)
+        run: composer stan
+
+      - name: Run PHPUnit tests
+        run: |
+          mkdir -p build
+          composer test -- --log-junit build/junit.xml
+
+      - name: Package the deployable source
+        if: always()
+        run: |
+          mkdir -p build
+          tar -czf build/backend-php-source.tar.gz src public composer.json composer.lock
+
+      - name: Archive build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-php-build
+          path: |
+            backend-php/build/junit.xml
+            backend-php/build/backend-php-source.tar.gz
+          if-no-files-found: warn
+          retention-days: 30

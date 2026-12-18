@@ -1,0 +1,79 @@
+---
+# Install and verify a standard monitoring/diagnostic toolset (curl, htop, procps) in every running
+# application container, in one execution:
+#   cd ansible && ../.venv/bin/ansible-playbook install_monitoring.yml
+#
+# The containers do not all have Python (nginx:alpine and php:apache have none), so facts are off and every
+# remote step uses the "raw" module with plain shell. The shell picks apt-get (Debian: php, ml) or apk
+# (Alpine: frontend).
+#
+# Idempotent: the pre-check lists only the tools that are missing, the install task runs only if that list is
+# not empty, so a second run reports changed=0. (Packages live in the container's writable layer: a recreated
+# container needs the playbook again.)
+- name: Install and verify monitoring tools in all application containers
+  hosts: app_containers
+  gather_facts: false
+
+  vars:
+    # tool binary that proves the package is present
+    required_tools: [curl, htop, ps]
+
+  tasks:
+    - name: Pre-check - find which tools are missing
+      ansible.builtin.raw: |
+        for t in {{ required_tools | join(' ') }}; do command -v "$t" >/dev/null 2>&1 || printf '%s ' "$t"; done
+      register: precheck
+      changed_when: false
+
+    - name: Work out the packages to install
+      ansible.builtin.set_fact:
+        # the "ps" command comes from the procps package on Debian; on Alpine busybox already provides it
+        packages_to_install: >-
+          {{ precheck.stdout.split() | map('regex_replace', '^ps$', 'procps') | list }}
+
+    - name: Install the missing packages (apt-get on Debian, apk on Alpine)
+      ansible.builtin.raw: |
+        set -e
+        if command -v apt-get >/dev/null 2>&1; then
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends {{ packages_to_install | join(' ') }}
+          rm -rf /var/lib/apt/lists/*
+        elif command -v apk >/dev/null 2>&1; then
+          apk add --no-cache {{ packages_to_install | join(' ') }}
+        else
+          echo "no supported package manager (apt-get or apk) in this container" >&2
+          exit 1
+        fi
+      when: packages_to_install | length > 0
+      register: install
+      changed_when: true
+
+    - name: Verify curl runs
+      ansible.builtin.raw: curl --version
+      register: curl_check
+      changed_when: false
+
+    - name: Verify htop runs
+      ansible.builtin.raw: htop --version
+      register: htop_check
+      changed_when: false
+
+    - name: Verify ps runs
+      ansible.builtin.raw: ps
+      register: ps_check
+      changed_when: false
+
+    - name: Assert all tools work
+      ansible.builtin.assert:
+        that:
+          - curl_check.rc == 0
+          - "'curl' in curl_check.stdout"
+          - htop_check.rc == 0
+          - "'htop' in htop_check.stdout"
+          - ps_check.rc == 0
+          - "'PID' in ps_check.stdout"
+        success_msg: >-
+          {{ inventory_hostname }}: {{ curl_check.stdout_lines | first }} | {{ htop_check.stdout_lines | first }} | ps ok
+        fail_msg: "{{ inventory_hostname }}: a monitoring tool is missing or does not run"
+      changed_when: false
