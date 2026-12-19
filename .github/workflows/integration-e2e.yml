@@ -83,6 +83,31 @@ jobs:
           E2E_BASE_URL: http://localhost
           CI: 'true'
 
+      # Module 5: configuration management. The playbook installs and verifies the monitoring
+      # tools in all three running containers; the second run must change nothing (idempotence).
+      - name: Install Ansible
+        run: |
+          command -v ansible-playbook >/dev/null || pipx install ansible-core
+          ansible --version | head -1
+          ansible-galaxy collection install community.docker
+
+      - name: Ansible playbook, first run (installs the tools)
+        working-directory: ansible
+        run: |
+          set -o pipefail
+          ansible-playbook install_monitoring.yml | tee ../ansible_run1.log
+
+      - name: Ansible playbook, second run (must report changed=0)
+        working-directory: ansible
+        run: |
+          set -o pipefail
+          ansible-playbook install_monitoring.yml | tee ../ansible_run2.log
+          if grep -E 'changed=[1-9]' ../ansible_run2.log; then
+            echo "The second run changed something: the playbook is not idempotent."; exit 1
+          fi
+          if grep -E '(failed|unreachable)=[1-9]' ../ansible_run2.log; then exit 1; fi
+          echo "Second run: changed=0 on every container."
+
       - name: Container status
         if: always()
         run: docker compose ps
@@ -97,6 +122,15 @@ jobs:
         with:
           name: playwright-report
           path: e2e/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Ansible run logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ansible-run-logs
+          path: ansible_run*.log
           if-no-files-found: ignore
           retention-days: 14
 
@@ -145,7 +179,7 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$EC2_USER@$EC2_HOST" \
-            'cd ~/devproj && git fetch --all && git checkout main && git reset --hard origin/main && docker compose up -d --build && docker compose ps'
+            'set -e; cd ~/devproj && git fetch --depth 1 origin main && git checkout -B main FETCH_HEAD && sudo docker compose up -d --build && sudo docker compose ps'
 
       - name: Verify the deployed API
         if: steps.target.outputs.configured == 'true'
@@ -159,3 +193,13 @@ jobs:
             echo "attempt $i: not ready yet"; sleep 6
           done
           echo "Deployed API did not report ok."; exit 1
+
+      # Module 5 on the server: the same playbook, run on the EC2 host against its containers.
+      - name: Configure the deployed containers with Ansible
+        if: steps.target.outputs.configured == 'true'
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" \
+            'set -e; command -v ansible-playbook >/dev/null || { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ansible-core; }; sudo ansible-galaxy collection install community.docker >/dev/null; cd ~/devproj/ansible && sudo ansible-playbook install_monitoring.yml'
