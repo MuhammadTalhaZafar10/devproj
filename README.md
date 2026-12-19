@@ -387,7 +387,7 @@ cd ansible
 **Automated:** the combined pipeline ([`integration-e2e.yml`](.github/workflows/integration-e2e.yml)) runs this playbook twice on
 the containers it has just built, on every push and pull request. It fails unless the second run reports `changed=0`,
 and it uploads both logs as the `ansible-run-logs` artifact. The deploy job runs the same playbook on the EC2 server's
-containers after each redeploy (once the deployment secrets are set).
+containers after each redeploy.
 
 Full terminal output of both runs: [ansible/playbook_run.log](ansible/playbook_run.log). The play recaps, verbatim:
 
