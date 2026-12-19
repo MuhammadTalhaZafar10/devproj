@@ -161,7 +161,9 @@ jobs:
         id: target
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
         run: |
+          if [ -n "$AWS_ACCESS_KEY_ID" ]; then echo "aws=true" >> "$GITHUB_OUTPUT"; else echo "aws=false" >> "$GITHUB_OUTPUT"; fi
           if [ -z "$EC2_HOST" ]; then
             echo "Deployment target not configured, skipping."
             echo "::notice::deployment target not configured, skipping"
@@ -169,6 +171,24 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # Least privilege: port 22 is closed to the internet. The job opens it for this runner's
+      # address only, for the length of the deployment, and the last step closes it again.
+      - name: Open SSH for this runner only
+        id: ssh_open
+        if: steps.target.outputs.configured == 'true' && steps.target.outputs.aws == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-southeast-2
+          EC2_SG_ID: sg-0a85dbeb5bf48c0ff
+        run: |
+          ip=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          echo "::add-mask::$ip"
+          aws ec2 authorize-security-group-ingress --group-id "$EC2_SG_ID" --protocol tcp --port 22 --cidr "$ip/32" >/dev/null
+          echo "ip=$ip" >> "$GITHUB_OUTPUT"
+          echo "Port 22 opened for this runner's address."
+          sleep 5
 
       - name: Redeploy over SSH
         if: steps.target.outputs.configured == 'true'
@@ -205,3 +225,15 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" \
             'set -e; command -v ansible-playbook >/dev/null || { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ansible-core; }; sudo ansible-galaxy collection install community.docker >/dev/null; cd ~/devproj/ansible && sudo ansible-playbook install_monitoring.yml'
+
+      - name: Close SSH for this runner
+        if: always() && steps.ssh_open.outputs.ip != ''
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-southeast-2
+          EC2_SG_ID: sg-0a85dbeb5bf48c0ff
+          RUNNER_IP: ${{ steps.ssh_open.outputs.ip }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$EC2_SG_ID" --protocol tcp --port 22 --cidr "$RUNNER_IP/32" >/dev/null
+          echo "Port 22 closed again."
