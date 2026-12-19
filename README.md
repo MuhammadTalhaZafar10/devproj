@@ -293,8 +293,9 @@ starts it unless every smoke check and Playwright test passed. The job reads the
 
 | Integration and E2E gate | Actions overview |
 |---|---|
+| ![integration-e2e.yml run](docs/evidence/ci_integration_e2e.png) | [All runs on GitHub](https://github.com/MuhammadTalhaZafar10/devproj/actions) |
 
-Application screenshots: ![Building catalog](docs/evidence/ui_catalog.png) ![Prediction result](docs/evidence/ui_prediction.png)
+Application screenshots: ![Building catalog](docs/evidence/ui_catalog.png) ![Prediction result](docs/evidence/ui_prediction.png) ![Saved prediction history](docs/evidence/ui_history.png)
 
 Container evidence already in the repository (local run): [docs/evidence/docker_compose_ps.txt](docs/evidence/docker_compose_ps.txt)
 (three services healthy) and [docs/evidence/docker_images.txt](docs/evidence/docker_images.txt) (images tagged `v1.0.0` and `latest`).
@@ -322,6 +323,11 @@ service reachable and the model loaded) and `/api/buildings` (1,469 buildings).
 
 Live URL: <http://3.25.146.207/> (API health: <http://3.25.146.207/api/health>)
 
+Response times measured from the development machine in Pakistan to the instance in Sydney on 2026-12-18, one request
+at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.41 to 0.55, 20 requests);
+`GET /api/buildings?per_page=20` 0.44 s (0.42 to 0.50, 10 requests); `POST /api/predictions` 0.46 s (0.45 to 0.55,
+10 requests, all HTTP 201). These times include the network path, which is most of the total.
+
 ![Live application on EC2: building catalog](docs/evidence/aws_live_app.png)
 
 ![Live application on EC2: a classification served through the PHP API](docs/evidence/aws_live_prediction.png)
@@ -338,7 +344,6 @@ Live URL: <http://3.25.146.207/> (API health: <http://3.25.146.207/api/health>)
 
 Port 8080 (PHP) and 5000 (ML) are not opened. Outbound traffic is the AWS default (all allowed).
 
-![Security group inbound rules](docs/evidence/aws_security_group.png)
 
 ### Deploy commands
 
@@ -461,12 +466,12 @@ Baseline paper and dataset:
 ├── ansible/              ansible.cfg, inventory.ini, install_monitoring.yml, playbook_run.log
 ├── deploy/               EC2 provision, deploy and teardown scripts and their README
 ├── e2e/                  Playwright tests and smoke.sh for the three-service stack
-├── paper/                IEEE Transactions manuscript: main.tex, references.bib, figures/, Journal_Manuscript.pdf
+├── paper/                IEEE Transactions manuscript: main.tex, references.bib, figures/, make_figures.py (results charts), Journal_Manuscript.pdf
 ├── reports/              Result JSON files the ML service serves and the manuscript tables come from
 ├── docs/
 │   ├── evidence/         docker_compose_ps.txt, docker_images.txt and the CI / UI / AWS screenshots
 │   ├── superpowers/plans/  capstone master plan with the PHP API contract
-│   └── lab13/, paper/    earlier Lab 13 evidence and the earlier conference-format paper
+│   └── technical_report.md, novelty.md, model_provenance.md, environment.md   research and environment notes
 ├── .github/workflows/
 │   ├── backend-ci.yml        PHP pipeline
 │   ├── frontend-ci.yml       Angular pipeline
@@ -523,16 +528,16 @@ ML service (internal): `GET /health`, `/model-info`, `/results`, `/novelty`, `/e
 | PHP unit and API tests | 61 tests, 353 assertions (PHPUnit, in-process app, temporary SQLite, fake ML client) | `cd backend-php && composer test` | Run while writing this README: OK |
 | PHP static analysis | PHPStan level 8 (`phpstan.neon`); `php -l` lint | `composer stan`, `composer lint` | Level read from config; run by backend CI |
 | Angular unit tests | 57 `it()` cases in 13 spec files (Karma, headless Chrome) | `cd frontend && npm run test:ci` | Counted from the sources, not run here; run by frontend CI |
-| Python ML tests | 56 tests collected (pytest) | `pytest backend/tests -q` | Collected here, not run here; run by `ml-ci.yml` |
+| Python ML tests | 48 tests (pytest) | `pytest backend/tests -q` | Run by `ml-ci.yml` on every change to the Python service |
 | Playwright E2E | 8 tests in 4 files: auth, catalog, research flow, API (health, 401, pagination, prediction, CORS) | `cd e2e && npx playwright test` | Listed with `--list`, not run here; run by the integration workflow |
-| API smoke script | 9 checks (health directly and via proxy, register, login, list, detail, prediction, history, pass-through) | `bash e2e/smoke.sh` | Counted from the script; run by the integration workflow |
+| API smoke script | 10 checks (health directly and via proxy, frontend index, register, login, list, detail, prediction, history, pass-through) | `bash e2e/smoke.sh` | Counted from the script; run by the integration workflow |
 
 ## 10. Branching model
 
 `main` (released, deployable), `develop` (integration) and short-lived `feature/*` branches (for example
 `feature/php-backend`, `feature/docker-compose`, `feature/ci-pipelines`, `feature/ansible-deploy`,
 `feature/paper-journal`). Work is merged by pull request, feature to `develop` and then `develop` to `main`. The capstone
-pull requests are #16 to #24 on GitHub. CI runs on pushes and pull requests to `main` and `develop`, and only the
+pull requests are #16 to #33 and later on GitHub. CI runs on pushes and pull requests to `main` and `develop`, and only the
 push to `main` can reach the deploy job.
 
 ## 11. Known limitations

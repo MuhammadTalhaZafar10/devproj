@@ -35,7 +35,7 @@
 % once the instance exists; every EC2 statement in the paper follows them.
 \newif\ifawsdeployed
 \awsdeployedtrue                       % the instance was provisioned and the stack deployed
-\newcommand{\ecInstanceType}{t3.small} % EC2 instance type (planned: t3.small)
+\newcommand{\ecInstanceType}{t3.small} % EC2 instance type
 \newcommand{\ecRegion}{ap-southeast-2} % AWS region
 \newcommand{\ecPublicIP}{3.25.146.207}           % public IPv4 address of the instance
 \newcommand{\ecDeployTime}{not recorded}         % measured time from deploy start to three healthy containers
@@ -138,7 +138,7 @@ Fig.~\ref{fig:pipeline} summarises the study pipeline. Section~\ref{sec:related}
 \node[half, fill=cEval, anchor=north] (lad) at ($(mod.south)+(\xr,-0.5)$)
   {\textbf{Protocol ladder}\\ 30,000-row sample:\\ P1 rows, P1b later weeks,\\ P2 buildings, P3 sites};
 \node[full, fill=cEval, anchor=north] (out) at ($(rep.south)!0.5!(lad.south)+(0,-0.5)$)
-  {\textbf{Outputs}: building-level weighted F1 with 95\% intervals, Flask API, Angular page};
+  {\textbf{Outputs}: building-level weighted F1 with 95\% intervals, PHP API, model service, Angular app};
 % arrows
 \draw[flow] (raw) -- (coh);
 \draw[flow] (coh.south -| feat.north) -- (feat.north);
@@ -746,7 +746,7 @@ Each workflow has its own concurrency group, which cancels an older run of the s
 
 \subsection{Combined Integration and E2E Quality Gate}\label{sec:gate}
 
-The component pipelines cannot show that the three services work together. A fourth workflow, \code{integration-e2e.yml}, has no path filter and runs on every push and pull request to \code{main} and \code{develop}. Its \code{e2e} job copies \code{.env.example} to \code{.env}, validates the Compose file, builds and starts all three containers, and waits up to five minutes until all three report healthy. It then runs the API smoke script \code{e2e/smoke.sh}, which makes ten checks: health through the PHP port and through the frontend proxy, the frontend page, registration, login, the building list, a building's detail with its 168-hour week, a stored prediction, the history that contains it and the pass-through \code{/api/results}. It finally runs eight Playwright tests in Chromium: registration, logout, a wrong password and login again; catalog listing, search and detail; classifying a catalog building and finding it in the history and through the API; and API checks for the health route, HTTP 401 without a token, pagination, prediction and (when an origin is configured) the CORS preflight. The job prints the container states and uploads the Playwright report and the smoke log.
+The component pipelines cannot show that the three services work together. A fourth workflow, \code{integration-e2e.yml}, has no path filter and runs on every push and pull request to \code{main} and \code{develop}. Its \code{e2e} job copies \code{.env.example} to \code{.env}, validates the Compose file, builds and starts all three containers, and waits up to five minutes until all three report healthy. It then runs the API smoke script \code{e2e/smoke.sh}, which makes ten checks: health through the PHP port and through the frontend proxy, the frontend page, registration, login, the building list, a building's detail with its 168-hour week, a stored prediction, the history that contains it and the pass-through \code{/api/results}. It finally runs eight Playwright tests in Chromium: registration, logout, a wrong password and login again; catalog listing, search and detail; classifying a catalog building and finding it in the history and through the API; and API checks for the health route, HTTP 401 without a token, pagination, prediction and (when an origin is configured) the CORS preflight. The job prints the container states and uploads the Playwright report and the smoke log. Fig.~\ref{fig:cigreen} shows a run of this workflow on \code{main} in which both jobs passed.
 
 The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub does not start it unless every step of \code{e2e} succeeded, and it is conditioned on a push to \code{main}. A failing end-to-end test therefore blocks the deployment, and a pull request never deploys. The job belongs to the GitHub environment \code{production} and reads its target and key from repository secrets, which are not in the repository.
 
@@ -789,12 +789,20 @@ The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub doe
 \label{fig:cicd}
 \end{figure}
 
+% ---------------------------------------------------------------- Fig. CI run
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.74\textwidth, trim=20 40 20 180, clip]{figures/ci_green.png}
+\caption{Run 50232612670 of the integration workflow \texttt{integration-e2e.yml} on \texttt{main}, as shown by GitHub. Both jobs passed; the deploy job reported that no deployment target was configured and skipped the deployment.}
+\label{fig:cigreen}
+\end{figure*}
+
 \subsection{AWS EC2 Deployment}\label{sec:ec2}
 
 The target of the \code{deploy} job is one virtual machine on Amazon Web Services (AWS) Elastic Compute Cloud (EC2). The script \code{deploy/ec2_provision.sh} creates a key pair, a security group and one instance of type \ecInstanceType{} running Ubuntu 24.04 with a 16~GB gp3 disk, requires the instance metadata service to use tokens, and installs Docker Engine, the Compose plugin and 2~GB of swap on the first boot. The security group allows inbound ports 22 (from the deployer's public address when it can be determined), 80 and 443; the stack serves plain HTTP on port 80 only. The script \code{deploy/ec2_deploy.sh} clones the repository, writes an \code{.env} file that adds the instance address to \code{CORS_ORIGINS} and sets one model-service worker, runs \code{docker compose up -d --build}, waits for the three containers to become healthy and requests \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address. In the \code{deploy} job, the same \code{docker compose up -d --build} runs over SSH after the gate, and the job then polls \code{/api/health} up to 20 times at 6-second intervals. If the secret holding the target address is empty, the job reports that no target is configured and skips the deployment.
 
 \ifawsdeployed
-The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance and the facts measured during the deployment.
+The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance, the checks made after the deployment and response times measured from the development machine. Fig.~\ref{fig:awslive} shows the application served from the instance. No deploy time was recorded, so the table gives none.
 \else
 The deployment scripts and the gated \code{deploy} job are prepared, but the instance had not been provisioned when this manuscript was compiled. Table~\ref{tab:ec2} therefore lists the planned specification only, and no deployment result or timing is reported.
 \fi
@@ -824,12 +832,22 @@ Inbound rules & \ecPlanned{port 22 (SSH, deployer's address), ports 80 and 443 (
 \addlinespace
 Containers & The same three containers and Compose file as on the development machine\\
 \addlinespace
-Deploy time (script start to three healthy containers) & \ifawsdeployed \ecDeployTime\else Not measured\fi\\
+Response time, median (range) & \ifawsdeployed \code{GET /api/health} 0.45~s (0.41 to 0.55, 20 requests); \code{GET /api/buildings} 0.44~s (0.42 to 0.50, 10 requests); \code{POST /api/predictions} 0.46~s (0.45 to 0.55, 10 requests). Single requests with curl from the development machine in Pakistan to the instance in Sydney, so most of each time is the network path\else Not measured\fi\\
+\addlinespace
+Deploy time & \ifawsdeployed \ecDeployTime\else Not measured\fi\\
 \addlinespace
 Checks after deployment & Requests to \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address\ifawsdeployed; all three returned HTTP 200, with the model service reported reachable and 1,469 buildings in the catalog\fi\\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+% ---------------------------------------------------------------- Fig. live app on EC2
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/aws_live_app.png}
+\caption{The building catalog of the application served from the EC2 instance, captured on 2026-12-18. The address of the instance, 3.25.146.207, is printed in the bottom bar of the browser window.}
+\label{fig:awslive}
+\end{figure*}
 
 \subsection{Ansible Configuration Management}\label{sec:ansible}
 
@@ -867,7 +885,7 @@ The data are the public BDG2 files (\code{electricity.csv}, \code{metadata.csv},
 \item \code{python -m backend.scripts.run_cls_novelty}.\\ This runs the protocol ladder and writes \code{reports/cls_novelty_results.json}.
 \item \code{python -m backend.scripts.run_cls_improve}.\\ This runs the improvement attempt and writes \code{reports/cls_improvement.json}. The Gator description of Section~\ref{sec:gator} comes from \code{python -m backend.scripts.diagnose_site}, which writes \code{reports/cls_site_diagnosis.json}.
 \item \code{python -m backend.scripts.sync_frontend_data}.\\ This copies the result files to the web page.
-\item \code{python docs/paper/make_figures.py}.\\ This draws the results charts (Figs.~\ref{fig:labels}--\ref{fig:importance}) from the result files.
+\item \code{python paper/make_figures.py}.\\ This draws the results charts (Figs.~\ref{fig:labels}--\ref{fig:importance}) from the result files.
 \end{enumerate}
 \par}
 
@@ -883,7 +901,15 @@ Seeds are as follows:
 
 Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, numpy 2.4.6 and pandas 3.1.1; the containers use PHP 8.3, Node.js 22 and Angular 19. Hardware: 4 CPU cores, 6~GB memory, no GPU.
 
-The test suites are listed in Table~\ref{tab:verify}; the Python suite includes the scale-invariance test of Section~\ref{sec:features}. The model service (\code{/health}, \code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}, \code{/predict}) accepts 168 hourly readings or the 54 features at \code{/predict} and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. The Angular home page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a comma-separated values (CSV) file, showing those reasons in plain language (Fig.~\ref{fig:upload}). On 30 held-out single weeks the API returned the correct class 14 times (47\%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
+The test suites are listed in Table~\ref{tab:verify}; the Python suite includes the scale-invariance test of Section~\ref{sec:features}. The model service (\code{/health}, \code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}, \code{/predict}) accepts 168 hourly readings or the 54 features at \code{/predict} and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. The Angular home page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a comma-separated values (CSV) file, showing those reasons in plain language (Fig.~\ref{fig:uipred}). On 30 held-out single weeks the API returned the correct class 14 times (47\%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
+
+% ---------------------------------------------------------------- Fig. prediction page
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth, trim=100 30 100 80, clip]{figures/ui_prediction.png}
+\caption{A classification returned through the PHP API for the building \texttt{Bear\_assembly\_Angel}, with the model's top contributing features. The model answered Low (44\%); the catalog class of this building is High, so this single-week prediction is marked not correct. The screenshot was taken on the development machine.}
+\label{fig:uipred}
+\end{figure}
 
 % ---------------------------------------------------------------- Table IX
 \begin{table*}[t]
@@ -915,30 +941,6 @@ GitHub Actions runs & GitHub-hosted runners & \ciRunsNote\\
 \end{tabularx}
 \end{table*}
 
-% ---------------------------------------------------------------- Fig. upload
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.62\textwidth, trim=60 175 60 0, clip]{figures/fig12_upload.png}
-\caption{The CSV upload and explanation feature of the Angular home page: a user's own file with one week of readings is classified and the features that moved the result are listed in plain language. The screenshot was taken from an earlier build of the page; the upload component and the explanation panel are unchanged in the current home page.}
-\label{fig:upload}
-\end{figure*}
-
-% Enable when the screenshot has been added to figures/.
-%\begin{figure}[t]
-%\centering
-%\includegraphics[width=\columnwidth]{figures/ui_catalog.png}
-%\caption{The building catalog page of the running stack: buildings served by the PHP API, with site, use and class filters, search and pagination. A row opens the building's detail page, from which a prediction is requested and stored.}
-%\label{fig:uicatalog}
-%\end{figure}
-
-% Enable when the screenshot has been added to figures/.
-%\begin{figure}[t]
-%\centering
-%\includegraphics[width=\columnwidth]{figures/ci_green.png}
-%\caption{The GitHub Actions page of the repository showing the component pipelines (PHP, Angular, model service) and the integration and E2E quality gate as listed by GitHub.}
-%\label{fig:cigreen}
-%\end{figure}
-
 \textbf{Design points and constraints.} Table~\ref{tab:issues} lists design points that the repository files record, together with the limitation that remains open.
 
 \begin{table}[t]
@@ -960,14 +962,14 @@ The model-service image runs as a non-root user, which cannot install packages &
 \addlinespace
 Packages installed by Ansible are lost when a container is recreated & Open: the playbook has to be run again; it is not part of the pipelines\\
 \addlinespace
-The AWS scripts were written without access to an AWS account & Run step by step the first time, as the deployment README advises\\
+The AWS scripts were written before an AWS account was available & Their first run, from AWS CloudShell, provisioned the instance and deployed the stack without changes to the scripts\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{What the Automation Does and Does Not Show}\label{sec:automation-limits}
 
-A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalog, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2; on EC2 the only automated check is the health poll after the deployment.
+A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalog, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2. On EC2 the checks that ran were the three requests made by the deploy script and the requests timed in Table~\ref{tab:ec2}; the \code{deploy} job itself skipped, because its target secrets were not set.
 \ifawsdeployed
 The measurements in Table~\ref{tab:ec2} describe one deployment on one instance.
 \else
