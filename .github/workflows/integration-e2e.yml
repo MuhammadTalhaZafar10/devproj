@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# One run per event and ref. A newer push replaces an older run on a branch or pull request,
+# but a run on main is never cancelled: it may be in the middle of a deployment.
 concurrency:
-  group: integration-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: integration-e2e-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   e2e:
