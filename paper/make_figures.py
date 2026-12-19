@@ -175,7 +175,9 @@ def improvement():
         ax.errorbar(r["f1_mean"], yi, xerr=r["f1_sd"], fmt="o", color=TEAL, capsize=3, ms=6)
         ax.plot(r["per_seed_f1"], [yi] * len(r["per_seed_f1"]), ".", color=SLATE, alpha=0.6, ms=5)
     ax.axvline(PAPER_BEST, color=SLATE, lw=1.6); ax.text(PAPER_BEST + 0.001, len(v) - 0.5, "paper best 0.622", fontsize=8, color=SLATE)
-    ax.set_yticks(y); ax.set_yticklabels([f"{r['variant']}  {r['label'].split(',')[0][:34]}" for r in v], fontsize=8)
+    short = {"V0": "V0  Random Forest, 66 features", "V1": "V1  V0 + use type",
+             "V2": "V2  V1, forest tuned in CV", "V3": "V3  ordinal regression"}
+    ax.set_yticks(y); ax.set_yticklabels([short.get(r["variant"], r["variant"]) for r in v], fontsize=8)
     ax.set_xlim(0.52, 0.66); ax.set_xlabel("Test weighted F1 (mean $\\pm$ sd; small dots are single seeds)")
     save(fig, "fig9_improvement")
 
