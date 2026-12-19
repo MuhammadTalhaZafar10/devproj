@@ -76,7 +76,7 @@ def eui():
     for c, side, label in zip(cuts, ("right", "left"), (f"{cuts[0]:.0f} ", f" {cuts[1]:.0f}")):
         ax.axvline(c, color=INK, ls="--", lw=0.8)
         ax.text(c, top * 0.97, label, ha=side, va="top", fontsize=FS_SMALL)
-    ax.set_xscale("log"); ax.set_xlabel(f"Mean electricity use ({EUI_UNIT}, log scale)")
+    ax.set_xscale("log"); ax.set_xlabel(f"Electricity use intensity ({EUI_UNIT}, log scale)")
     ax.set_ylabel("Buildings")
     fig.legend(*ax.get_legend_handles_labels(), loc="outside upper center", ncol=3, handlelength=1.0)
     save(fig, "fig2_label_distribution")

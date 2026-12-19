@@ -12,6 +12,7 @@
 \usetikzlibrary{positioning,calc,arrows.meta,fit,backgrounds}
 \usepackage{microtype}
 \usepackage{flushend}
+\usepackage{stfloats}
 \usepackage[obeyspaces,spaces]{url}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,breaklinks=true]{hyperref}
 
@@ -91,7 +92,7 @@
 \maketitle
 
 \begin{abstract}
-Raymand et al.\ (2023), referred to here as the base paper, classified Building Data Genome Project~2 (BDG2) buildings into three performance classes (terciles of annual electricity use per floor area); on one held-out 20\% split they reported a test weighted F1 of 0.604 (Random Forest) and 0.622 (best pipeline). We reproduced the task on 1,470 buildings with 66 scale-free features; four tree ensembles scored 0.595 to 0.607 over five splits (Random Forest $0.604\pm0.015$). Round one of an improvement study did not exceed 0.604. Round two added 149 meter and weather features, ensembles and public metadata that the base paper's pipeline did not take as explicit inputs. In a post hoc summary over 15 splits, the variant that adds the metadata (V9) averaged 0.635 (95\% interval 0.627 to 0.644): numerically above 0.622, which comes from a single split, but within one split-to-split standard deviation of it, so the two cannot be told apart. The firm result is the paired gain over our reproduction on identical splits (+0.038, 95\% interval 0.031 to 0.044, better on all 15). No variant met the pre-specified rule, and meter-only variants (0.610 to 0.625) were level with the base paper. Under stricter protocols, building-level weighted F1 was 0.73 to 0.77 with random rows, 0.59 with whole buildings and 0.53 to 0.55 with whole sites (use-type baseline 0.34, majority class 0.16). The software (Docker, GitHub Actions, Ansible) is deployed to Amazon Web Services (AWS) automatically by a job gated on the end-to-end tests.
+Raymand et al.\ (2023), referred to here as the base paper, classified Building Data Genome Project~2 (BDG2) buildings into three performance classes (low, medium and high electricity use per floor area); on one held-out 20\% split they reported a test weighted F1 of 0.604 (Random Forest) and 0.622 (best pipeline). We reproduced the task on 1,470 buildings with 66 scale-free features; four tree ensembles scored 0.595 to 0.607 over five splits (Random Forest $0.604\pm0.015$). Round one of an improvement study did not exceed 0.604. Round two added 149 meter and weather features, ensembles and public metadata that the base paper's pipeline did not take as explicit inputs. In a post hoc summary over 15 splits, the metadata variant (V9) averaged 0.635 (95\% interval 0.627 to 0.644): numerically above 0.622 (a single split) but within one split-to-split standard deviation of it, so they are indistinguishable. The firm result is the paired gain over our reproduction on identical splits (+0.038, 95\% interval 0.031 to 0.044, better on all 15). No variant met the pre-specified rule, and meter-only variants (0.610 to 0.625) were level with the base paper. Across a ladder of protocols, building-level weighted F1 fell from 0.73 to 0.77 with random rows to 0.59 with whole buildings and 0.53 to 0.55 with whole sites held out (use-type baseline 0.34, majority class 0.16). The software (Docker, GitHub Actions, Ansible) is deployed to Amazon Web Services (AWS) automatically by a job gated on the end-to-end tests.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -111,7 +112,7 @@ This study had two aims. The first was to reproduce the performance-class result
 \item \textbf{A reproduction.} We used 1,470 BDG2 buildings at 18 sites, four tree ensembles and 54 to 66 scale-free features, which cannot encode absolute consumption or floor area. Test weighted F1 fell in the same band as the base paper's: 0.595 to 0.607 across models, and 0.604~$\pm$~0.015 for Random Forest.
 \item \textbf{A two-round improvement study, reported in full.} Neither round used consumption level or floor area itself as an input; number of floors, used only in the last variant of round two, is a partial size proxy (Section~\ref{sec:res-improve2}). Round one changed the model, and in V1 also added use type, and did not succeed: the best variant scored 0.604, against the base paper's 0.622. Round two added 149 scale-free meter and weather features, ensembles and, in its last variant, public metadata that the base paper's pipeline did not take as explicit inputs. In a post hoc 15-split summary the best variant (V9) averaged 0.635, not distinguishable from the base paper's 0.622; the firm result is the paired gain of +0.038 over our reproduction (Section~\ref{sec:res-improve2}). No variant met the pre-specified rule, and the variants that use meter and weather data only were level with the base paper (post hoc pooled means 0.610 to 0.625). Because cohort and class cutoffs are our own, this is not a head-to-head comparison.
 \item \textbf{A protocol ladder.} We evaluated four protocols on a 30,000-row sample of the 100,000-row building-week table: random rows, later weeks of the same buildings, whole buildings and whole sites. Each came with majority-class and use-type-only baselines and building-level 95\% bootstrap intervals. To our knowledge, from the literature search described in Section~\ref{sec:siteeval}, no prior study evaluates BDG2 building performance-class classification with whole sites held out.
-\item \textbf{Open code.} The code regenerates every results table and every results chart (Figs.~\ref{fig:labels}--\ref{fig:importance}). It also includes a Python model service, a PHP application programming interface (API) with a SQLite store, an Angular web application, three Docker images, and the GitHub Actions and Ansible automation that build, test and configure them.
+\item \textbf{Open code.} The code regenerates every results table and every results chart (Section~\ref{sec:repro}). It also includes a Python model service, a PHP application programming interface (API) with a SQLite store, an Angular web application, three Docker images, and the GitHub Actions and Ansible automation that build, test and configure them.
 \end{enumerate}
 
 Fig.~\ref{fig:pipeline} summarises the study pipeline. Section~\ref{sec:related} reviews related work, and Section~\ref{sec:data} describes the data, cohort and labels. Section~\ref{sec:methods} sets out the methods and Section~\ref{sec:results} the results. Section~\ref{sec:discussion} discusses what the results do and do not support, and Section~\ref{sec:limits} lists limitations and threats to validity. Section~\ref{sec:software} documents the system architecture, the DevOps pipelines and the steps that reproduce the results, and Section~\ref{sec:conclusion} concludes.
@@ -212,7 +213,7 @@ Work & Task & BDG2 & Holdout & Evidence read\\
 \midrule
 Raymand et al.~\cite{raymand2023} & Classification: use type, performance class, operation group & Yes (1,494 buildings, electricity) & 20\% of buildings held out; 5-fold CV on the rest & Full text\\
 Xie and Tummala~\cite{xie2025} & Regression benchmark of boosting algorithms & Yes (10 buildings) & Random CV compared with time-series CV & Full text\\
-Kim et al.~\cite{kim2025} & Forecasting with automated feature extraction and selection & Yes (100 BDG2 buildings, plus NREL campus data) & Random 80/20 split & Full text (manuscript)\\
+Kim et al.~\cite{kim2025} & Forecasting with automated feature extraction and selection & Yes (100 BDG2 buildings, plus National Renewable Energy Laboratory (NREL) campus data) & Random 80/20 split & Full text (manuscript)\\
 Fu et al.~\cite{fu2023} & Imputation of meter-data gaps & Yes & Split by site; test sites unseen & Full text\\
 Vivekanandan and Rajeswari~\cite{vivekanandan2026} & Probabilistic forecasting for unseen buildings & Yes & Leave-one-site-out & Repository record\\
 Li et al.~\cite{li2026} & Benchmark of load forecasters (300 buildings) & GEPIII data & Mentions leave-one-site-out & Repository record\\
@@ -277,7 +278,7 @@ Two tables were derived from the cohort, and both carry the same building-level 
 
 The \textbf{building table} has one row per building: 1,470 rows and 71 columns. The columns are building identifier, site, primary space usage, intensity $e_b$, class, and 66 features computed over the full two-year record. This table matches the base paper's unit of analysis and was used for the reproduction (Section~\ref{sec:reproprot}) and the improvement attempts (Sections~\ref{sec:improve} and~\ref{sec:improve2}).
 
-The \textbf{building-week table} has one row per building-week: 100,000 rows and 59 columns. The columns are building identifier, site, primary space usage, week start, class, and 54 features computed on one 168-hour window. Weeks were aligned to the start of the record. A week was kept if at most 10\% of its hours were missing and its mean was positive. From all valid building-weeks, 100,000 were drawn at random (seed 42). The table covers 1,468 buildings at 18 sites, about 68 weeks per building on average. Two cohort buildings are absent: \code{Bobcat_warehouse_Charlie} (about 90\% of its readings are zero) has no valid week, and \code{Hog_assembly_Annemarie} (about 99\% zero) has only two, and neither was drawn. The application catalogue of Section~\ref{sec:arch} therefore holds 1,469 buildings: it omits only the first, because the second still has a usable sample week. Every row inherits its building's class, which has consequences for evaluation (Section~\ref{sec:weektable}).
+The \textbf{building-week table} has one row per building-week: 100,000 rows and 59 columns. The columns are building identifier, site, primary space usage, week start, class, and 54 features computed on one 168-hour window. Weeks were aligned to the start of the record. A week was kept if at most 10\% of its hours were missing and its mean was positive. From all valid building-weeks, 100,000 were drawn at random (seed 42). The table covers 1,468 buildings at 18 sites, about 68 weeks per building on average. Two cohort buildings are absent: \code{Bobcat_warehouse_Charlie} (about 97\% of its readings are zero) has no valid week, and \code{Hog_assembly_Annemarie} (about 99\% zero) has only two, and neither was drawn. The application catalogue of Section~\ref{sec:arch} therefore holds 1,469 buildings: it omits only the first, because the second still has a usable sample week. Every row inherits its building's class, which has consequences for evaluation (Section~\ref{sec:weektable}).
 
 % ======================================================================
 \section{Methods}\label{sec:methods}
@@ -337,7 +338,7 @@ Four classifiers were used, all with scikit-learn 1.9.1 interfaces~\cite{pedrego
 \item \textbf{XGBoost}~\cite{chen2016}: 300 rounds, learning rate 0.1, maximum depth 6 and histogram tree construction. This model is not in the base paper.
 \end{itemize}
 
-The two added models were included because they are widely used gradient-boosting libraries that scale to the building-week table. We did not scale features, select features or weight classes. The random seed of each model was set to the split seed in the reproduction and to 42 elsewhere. Appendix~\ref{app:hyper} lists all settings. The LightGBM fitted on the whole-buildings 80\% split of the building-week table is the model served by the API (Section~\ref{sec:arch}).
+The two added models were included because they are widely used gradient-boosting libraries that scale to the building-week table. We did not scale features, select features or weight classes. The random seed of each model was set to the split seed in the reproduction and in the improvement study (V0 to V9), and to 42 elsewhere (row-level comparison, ladder and served model). Appendix~\ref{app:hyper} lists all settings. The LightGBM fitted on the whole-buildings 80\% split of the building-week table is the model served by the API (Section~\ref{sec:arch}).
 
 \subsection{Reproduction Protocol}\label{sec:reproprot}
 
@@ -431,7 +432,7 @@ Weekly stability & Median and interquartile range, across the building's valid w
 \end{tabularx}
 \end{table}
 
-\textbf{Variants.} Table~\ref{tab:improve2} lists the six new variants with the base reproduction V0. V4 was the paper-style Random Forest of Section~\ref{sec:models} on A1. V5 added feature selection inside CV: features were ranked by Random Forest importance, the top $k\in\{20,40,80,\text{all}\}$ were kept, and $k$ was chosen by an inner 5-fold CV. V6 was an equal-weight soft vote of five members on A1: the Random Forest of V4, ExtraTrees (300 trees), LightGBM, XGBoost and a scaled multinomial logistic regression. V7 was stacking: the 15 out-of-fold class probabilities of the five members (5-fold, training split only) fed a logistic meta-model. V8 and V9 ran on tiers A2 and B. For each seed, the model of V8 and V9 was whichever of V4 to V7 had the best weighted F1 in CV on the training split; the test split played no part in that choice. The member settings, fixed before any run for compute and not tuned, are listed in Appendix~\ref{app:hyper}.
+\textbf{Variants.} The six new variants and the base reproduction V0 are tabulated with their results in Section~\ref{sec:res-improve2}. V4 was the paper-style Random Forest of Section~\ref{sec:models} on A1. V5 added feature selection inside CV: features were ranked by Random Forest importance, the top $k\in\{20,40,80,\text{all}\}$ were kept, and $k$ was chosen by an inner 5-fold CV. V6 was an equal-weight soft vote of five members on A1: the Random Forest of V4, ExtraTrees (300 trees), LightGBM, XGBoost and a scaled multinomial logistic regression. V7 was stacking: the 15 out-of-fold class probabilities of the five members (5-fold, training split only) fed a logistic meta-model. V8 and V9 ran on tiers A2 and B. For each seed, the model of V8 and V9 was whichever of V4 to V7 had the best weighted F1 in CV on the training split; the test split played no part in that choice. The member settings, fixed before any run for compute and not tuned, are listed in Appendix~\ref{app:hyper}.
 
 \textbf{Diagnostics.} Three analyses used training data only or were descriptive. The \emph{block ablation} added each A1 block alone to the 66 base features and scored a paper-style Random Forest by pooled out-of-fold weighted F1 in 5-fold CV inside the training 80\% of each primary seed; the site-climate and metadata columns were ablated in the same way. No test split entered it. The \emph{level probe} fitted a Random Forest regressor (200 trees) that predicted log mean consumption (kWh) or log floor area from the features, and reported out-of-fold $R^2$ with folds grouped by site (6 folds) or random (5 folds). Both targets were used as targets only, never as inputs. The \emph{leave-one-site-out check} held out each of the 18 sites in turn on the building table, using the whole-cohort tercile labels (unlike P3 of the ladder, which refits the cutoffs), pooled the predictions over folds and scored them once. It used the seed-0 models of V0 and of V4 and V7 on each tier; V7 was the rule chosen most often by training CV on seeds 0 to 4 for each tier.
 
@@ -442,8 +443,8 @@ Weekly stability & Median and interquartile range, across the building's valid w
 \item The LightGBM and XGBoost members are lighter than the models of Section~\ref{sec:models} (fewer trees, smaller trees). They were fixed before any run to save compute and were not tuned.
 \item The inner CV of V5 reuses the same five training folds as the out-of-fold step of the stacking.
 \item All round-two models ran single-threaded in four worker processes. The Random Forest output does not depend on the number of threads.
-\item The pooled 15-split summary with its bootstrap interval, and the metadata check of Table~\ref{tab:metacheck}, were not in the protocol. Both were added after the results were seen, so they are post hoc.
-\item The protocol (item 5 of its Section~5) said that a sharp jump in the level probe should lead to finding and removing the responsible feature before reporting. The probe rose (grouped $R^2$ from 0.29 to 0.38 for log mean consumption, Table~\ref{tab:level}) and the features were kept; no single responsible feature was identified.
+\item The pooled 15-split summary with its bootstrap interval, and the metadata check (Section~\ref{sec:res-improve2}), were not in the protocol. Both were added after the results were seen, so they are post hoc.
+\item The protocol (item 5 of its Section~5) said that a sharp jump in the level probe should lead to finding and removing the responsible feature before reporting. The probe rose (grouped $R^2$ from 0.29 to 0.38 for log mean consumption, Section~\ref{sec:res-level}) and the features were kept; no single responsible feature was identified.
 \end{enumerate}
 
 \textbf{Development splits.} After round two we ran an exploratory study on twelve further splits (seeds 200 to 211) that were not used for any reported claim of round two (\code{backend/scripts/probe_cls_round3.py}). On tiers A1 and B it compared, with the same protocol and training-only choices, larger classifiers (Random Forest and ExtraTrees with 500 trees, LightGBM), regressors of the continuous target (LightGBM, Random Forest and ExtraTrees regressors predicting $\log e_b$ of the \emph{training} buildings only, cut at class thresholds tuned on out-of-fold predictions), and stackings of the classifiers alone and of classifiers plus regressors. The aim was to choose a recipe for a possible further round. Because the recipes were compared on these splits, their scores are selection-biased, and the study is reported only as a robustness check (Section~\ref{sec:res-dev}).
@@ -553,7 +554,7 @@ V9\textsuperscript{$\dagger$} & Best of V4 to V7, plus metadata & 240 & 0.635 \p
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig10_round2.pdf}
-\caption{Round-two variants against the base paper's best pipeline. Large markers show mean test weighted F1 $\pm$ sd; small dots show the single splits; the vertical line marks the base paper's 0.622. (a) Primary splits, seeds 0 to 4: all means lie between 0.624 and 0.635, but none exceeds 0.622 by more than one sd. (b) Ten confirmation splits (seeds 100 to 109): V0 falls to 0.594, V4 and V5 stay below 0.622, V6 to V8 are level with it (0.622 to 0.624) and V9 reaches 0.635. Teal: meter and weather features only (V4 to V7); blue: V8, plus site climate; gold: V9, which also uses metadata not in the base paper's pipeline.}
+\caption{Round-two variants against the base paper's best pipeline. Large markers show mean test weighted F1 $\pm$ sd; small dots show the single splits; the vertical line marks the base paper's 0.622. (a) Primary splits, seeds 0 to 4: all variant means (V4 to V9) lie between 0.624 and 0.635, but none exceeds 0.622 by more than one sd; V0, the reproduction (dark marker), is at 0.604. (b) Ten confirmation splits (seeds 100 to 109): V0 falls to 0.594, V4 and V5 stay below 0.622, V6 to V8 are level with it (0.622 to 0.624) and V9 reaches 0.635. Dark: V0; teal: meter and weather features only (V4 to V7); blue: V8, plus site climate; gold: V9, which also uses metadata not in the base paper's pipeline.}
 \label{fig:round2}
 \end{figure*}
 
@@ -814,12 +815,12 @@ Fig.~\ref{fig:confusion} shows the row-normalised confusion matrix of the Random
 \label{fig:confusion}
 \end{figure}
 
-Fig.~\ref{fig:importance} shows the 15 most-used features of the served LightGBM model, trained on the whole-building 80\% split of the building-week table. Importance is measured as the number of splits that use a feature. The lag-1~h autocorrelation was used most (1,183 splits), followed by the normalised load at 06~h (864), at 22~h (835) and the 5th percentile of the normalised load (829). Eleven of the 15 are hour-of-day profile values, concentrated in the morning ramp (06 to 09~h) and the evening (17 to 23~h). Two describe base load relative to the mean: the 5th percentile and the minimum-to-maximum ratio (692). One plausible reading is that the timing of start-up and shut-down, and the size of the base load relative to the mean, carry most of the shape information about intensity. Split counts measure use, not causal effect, so this reading is a hypothesis.
+Fig.~\ref{fig:importance} shows the 15 most-used features of the served LightGBM model, trained on the whole-building 80\% split of the building-week table. Importance is measured as the number of splits that use a feature. The lag-1~h autocorrelation was used most (1,183 splits), followed by the relative load (load divided by the building's own mean) at 06~h (864), at 22~h (835) and the 5th percentile of the relative load (829). Eleven of the 15 are hour-of-day profile values, concentrated in the morning ramp (06 to 09~h) and the evening (17 to 23~h). Two describe base load relative to the mean: the 5th percentile and the minimum-to-maximum ratio (692). One plausible reading is that the timing of start-up and shut-down, and the size of the base load relative to the mean, carry most of the shape information about intensity. Split counts measure use, not causal effect, so this reading is a hypothesis.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig8_importance.pdf}
-\caption{Top-15 features of the served LightGBM model by number of splits, scaled to the most-used feature (lag-1~h autocorrelation, 1,183 splits). The next are the normalised load at 06~h (864) and 22~h (835) and the 5th percentile of the normalised load (829); 11 of the 15 are hour-of-day profile values, and the minimum-to-maximum ratio (692) and lag-24~h autocorrelation (703) also appear.}
+\caption{Top-15 features of the served LightGBM model by number of splits, scaled to the most-used feature (lag-1~h autocorrelation, 1,183 splits). The next are the relative load (load divided by the building's own mean) at 06~h (864) and 22~h (835) and the 5th percentile of the relative load (829); 11 of the 15 are hour-of-day profile values, and the minimum-to-maximum ratio (692) and lag-24~h autocorrelation (703) also appear.}
 \label{fig:importance}
 \end{figure}
 
@@ -883,7 +884,7 @@ The base paper's unit of analysis is the building and its test set is 20\% of th
 \end{itemize}
 
 % ======================================================================
-\section{System Architecture, DevOps Pipelines and Reproducibility}\label{sec:software}
+\section{System Architecture, DevOps Pipeline \& Reproducibility}\label{sec:software}
 
 All code, tests, pipeline definitions and result files are in the repository \url{https://github.com/MuhammadTalhaZafar10/devproj}. This section describes the software system that serves the trained model, the pipelines that build and test it, the deployment and configuration automation, and the commands that regenerate the research results. Section~\ref{sec:arch} to Section~\ref{sec:ansible} describe the system and its automation; Section~\ref{sec:repro} gives the reproduction commands; Section~\ref{sec:automation-limits} states what the automation does and does not show, and Section~\ref{sec:devops} summarises the tools and what each contributed.
 
@@ -974,7 +975,7 @@ Each workflow has its own concurrency group, which cancels an older run of the s
 
 \subsection{Combined Integration and End-to-End (E2E) Quality Gate}\label{sec:gate}
 
-The component pipelines cannot show that the three services work together. A fourth workflow, \code{integration-e2e.yml}, has no path filter and runs on every push and pull request to \code{main} and \code{develop}. Its \code{e2e} job copies \code{.env.example} to \code{.env}, validates the Compose file, builds and starts all three containers, and waits up to five minutes until all three report healthy. It then runs the API smoke script \code{e2e/smoke.sh}, which makes ten checks: health through the PHP port and through the frontend proxy, the frontend page, registration, login, the building list, a building's detail with its 168-hour week, a stored prediction, the history that contains it and the pass-through \code{/api/results}. It finally runs eight Playwright tests in Chromium. Three are browser flows: registration, logout, a wrong password and login again (\code{auth.spec.ts}); catalogue listing, search and detail (\code{catalog.spec.ts}); and classifying a catalogue building and finding it in the history and through the API (\code{research-flow.spec.ts}). Five are API checks (\code{api.spec.ts}): the health route, HTTP 401 without a token, pagination, registration followed by a prediction, and the cross-origin resource sharing (CORS) preflight, which runs only when an origin is configured. The job prints the container states and uploads the Playwright report and the smoke log. Fig.~\ref{fig:cigreen} shows a run of this workflow on \code{main} in which the \code{e2e} job passed and the \code{deploy} job finished without deploying, because no target was configured at that time.
+The component pipelines cannot show that the three services work together. A fourth workflow, \code{integration-e2e.yml}, has no path filter and runs on every push and pull request to \code{main} and \code{develop}. Its \code{e2e} job copies \code{.env.example} to \code{.env}, validates the Compose file, builds and starts all three containers, and waits up to five minutes until all three report healthy. It then runs the API smoke script \code{e2e/smoke.sh}, which makes ten checks: health through the PHP port and through the frontend proxy, the frontend page, registration, login, the building list, a building's detail with its 168-hour week, a stored prediction, the history that contains it and the pass-through \code{/api/results}. It then runs eight Playwright tests in Chromium. Three are browser flows: registration, logout, a wrong password and login again (\code{auth.spec.ts}); catalogue listing, search and detail (\code{catalog.spec.ts}); and classifying a catalogue building and finding it in the history and through the API (\code{research-flow.spec.ts}). Five are API checks (\code{api.spec.ts}): the health route, HTTP 401 without a token, pagination, registration followed by a prediction, and the cross-origin resource sharing (CORS) preflight, which runs only when an origin is configured. After Playwright, the job installs Ansible and runs the playbook twice on the three containers (Section~\ref{sec:ansible}), then prints the container states and uploads the Playwright report, the Ansible run logs and the smoke log. Fig.~\ref{fig:cigreen} shows a run of this workflow on \code{main} in which the \code{e2e} job passed and the \code{deploy} job finished without deploying, because no target was configured at that time.
 
 The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub does not start it unless every step of \code{e2e} succeeded, and it is conditioned on a push to \code{main}. A failing end-to-end test therefore blocks the deployment, and a pull request never deploys. The job belongs to the GitHub environment \code{production} and reads its target and key from repository secrets, which are not in the repository.
 
@@ -997,7 +998,7 @@ The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub doe
 \node[wf, anchor=north] (ml) at ($(be.south)+(0,-0.3)$)
   {\textbf{\texttt{ml-ci}}\\ \texttt{backend/**}, \texttt{ml-service/**}\\ pytest};
 \node[wf, anchor=north, fill=cTable] (e2e) at ($(fe.south)+(0,-0.3)$)
-  {\textbf{\texttt{integration-e2e}}, job \texttt{e2e}\\ every change\\ Compose stack, smoke, Playwright};
+  {\textbf{\texttt{integration-e2e}}, job \texttt{e2e}\\ every change\\ Compose stack, smoke, Playwright, Ansible $\times$2};
 \begin{scope}[on background layer]
 \node[grp, fit=(be)(fe)(ml)(e2e)] (g1) {};
 \end{scope}
@@ -1005,7 +1006,7 @@ The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub doe
 \node[full, fill=cData, anchor=north] (mrg) at ($(g1.south)+(0,-0.6)$)
   {\textbf{Merge into \texttt{main}} after the checks pass (push to \texttt{main})};
 \node[wf, anchor=north, fill=cTable, text width=4.75cm] (dep) at ($(mrg.south)+(-1.6,-0.85)$)
-  {\textbf{\texttt{deploy} job}, \texttt{needs: e2e}\\ only on push to \texttt{main}\\ SSH to EC2, \texttt{docker compose up -d --build}, health poll};
+  {\textbf{\texttt{deploy} job}, \texttt{needs: e2e}\\ only on push to \texttt{main}\\ SSH to EC2, \texttt{docker compose up -d --build}, health poll, Ansible};
 \node[wf, anchor=north, text width=2.45cm] (pg) at ($(mrg.south)+(2.85,-0.85)$)
   {\textbf{\texttt{pages.yml}} (separate)\\ static Angular page to GitHub Pages};
 \draw[flow] (dev.south) -- (dev.south |- g1.north);
@@ -1030,7 +1031,7 @@ The \code{deploy} job in the same file declares \code{needs: e2e}, so GitHub doe
 The target of the \code{deploy} job is one EC2 virtual machine. The script \code{deploy/ec2_provision.sh} creates a key pair, a security group and one instance of type \ecInstanceType{} running Ubuntu 24.04 with a 16~GB gp3 disk, requires the instance metadata service to use tokens, and installs Docker Engine, the Compose plugin and 2~GB of swap on the first boot. The script opens ports 22 (from the deployer's public address when it can be determined), 80 and 443; the stack serves plain HTTP on port 80 only. For the automated deployment the rule for port 22 was widened to any address, with key-only login, because GitHub-hosted runners have no fixed address; this is acceptable only for a short-lived demonstration. The script \code{deploy/ec2_deploy.sh} clones the repository, writes an \code{.env} file that adds the instance address to \code{CORS_ORIGINS} and sets one model-service worker, runs \code{docker compose up -d --build}, waits for the three containers to become healthy and requests \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address. In the \code{deploy} job, the same \code{docker compose up -d --build} runs over SSH after the gate, and the job then polls \code{/api/health} up to 20 times at 6-second intervals. If the secret holding the target address is empty, the job reports that no target is configured and skips the deployment. The three secrets (\code{EC2_HOST}, \code{EC2_USER}, \code{EC2_SSH_KEY}) were set after the first deployment, which was made by hand with \code{deploy/ec2_deploy.sh} from AWS CloudShell.
 
 
-The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance, the checks made after the deployment and response times measured from the development machine. Fig.~\ref{fig:awslive} shows the application served from the instance. The first deployment was made by script from CloudShell, and its time was not recorded. On 19 December 2026, workflow run 50490745796 on \code{main} (commit f656b20) passed the \code{e2e} job, and the \code{deploy} job then ran for the first time: the step ``Redeploy over SSH'' (\code{git fetch} of \code{main} and \code{sudo docker compose up -d --build}) took 93~s, the step ``Verify the deployed API'' found \code{GET /api/health} on the public address reporting status ok (1~s), and the step ``Configure the deployed containers with Ansible'' took 65~s. The whole job took 2~min 41~s (13:06:02 to 13:08:43 UTC). Only this one automated deployment has been observed; a deliberately failing test run, which \code{needs: e2e} should stop before the deploy job, was not made.
+The stack was deployed to one \ecInstanceType{} instance in \ecRegion{}. Table~\ref{tab:ec2} lists the instance, the checks made after the deployment and response times measured from the development machine. Fig.~\ref{fig:awslive} shows the application served from the instance. The first deployment was made by script from CloudShell, and its time was not recorded. On 19 December 2026, workflow run 50490745796 on \code{main} (commit f656b20) passed the \code{e2e} job, and the \code{deploy} job then deployed for the first time: the step ``Redeploy over SSH'' (\code{git fetch} of \code{main} and \code{sudo docker compose up -d --build}) took 93~s, the step ``Verify the deployed API'' found \code{GET /api/health} on the public address reporting status ok (1~s), and the step ``Configure the deployed containers with Ansible'' took 65~s. The whole job took 2~min 41~s (13:06:02 to 13:08:43 UTC). Three automated deployments have been observed, all on 19 December 2026: this run, in which the images were rebuilt, and runs 50491486116 and 50492081887, in which no image needed rebuilding (Section~\ref{sec:automation-limits}); a deliberately failing test run, which \code{needs: e2e} should stop before the deploy job, was not made.
 
 
 % ---------------------------------------------------------------- Table EC2
@@ -1060,9 +1061,9 @@ Containers & The same three containers and Compose file as on the development ma
 \addlinespace
 Response time, median (range) &  \code{GET /api/health} 0.45~s (0.41 to 0.55, 20 requests); \code{GET /api/buildings} 0.44~s (0.42 to 0.50, 10 requests); \code{POST /api/predictions} 0.46~s (0.45 to 0.55, 10 requests). Sequential requests with curl from the development machine in Pakistan to the instance in Sydney, so most of each time is the network path\\
 \addlinespace
-Deploy time &  First deployment (script, CloudShell): not recorded. Automated run 50490745796: \ecDeployTime\\
+Deploy time &  First deployment (script, CloudShell): not recorded. Automated run 50490745796 (the first of three automated deployments, on 19 December 2026): \ecDeployTime\\
 \addlinespace
-Ansible on the server &  In the same automated run: \code{bdg2-frontend}, \code{bdg2-ml} and \code{bdg2-php} each \code{ok=7 changed=1 unreachable=0 failed=0}. The change is the reinstall of the tools that the rebuilt containers had lost\\
+Ansible on the server &  In run 50490745796: \code{bdg2-frontend}, \code{bdg2-ml} and \code{bdg2-php} each \code{ok=7 changed=1 unreachable=0 failed=0}. The change is the reinstall of the tools that the rebuilt containers had lost. In runs 50491486116 and 50492081887, in which no image needed rebuilding, each container reported \code{ok=6 changed=0 skipped=1}\\
 \addlinespace
 Checks after deployment & Requests to \code{/}, \code{/api/health} and \code{/api/buildings?per_page=1} through the public address; all three returned HTTP 200, with the model service reported reachable and 1,469 buildings in the catalogue\\
 \bottomrule
@@ -1073,7 +1074,7 @@ Checks after deployment & Requests to \code{/}, \code{/api/health} and \code{/ap
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/aws_live_app.png}
-\caption{The building catalogue of the application served from the EC2 instance, captured on 18 December 2026. The address of the instance, 3.25.146.207, is printed in the bottom bar of the browser window.}
+\caption{The building catalogue of the application served from the EC2 instance, captured on 18 December 2026. The dark bar at the bottom of the screenshot shows the address that the browser displays for the selected page, \texttt{http://3.25.146.207/\#/catalog}, which is the public address of the instance. The page lists 1,469 buildings, with the user ``AWS Demo'' logged in.}
 \label{fig:awslive}
 \end{figure*}
 
@@ -1083,7 +1084,7 @@ Ansible installs and verifies a monitoring toolset in all three running containe
 
 Table~\ref{tab:ansible} gives the play recap of the two runs, saved in \code{ansible/playbook_run.log}. The first run, on fresh containers, changed each of the three hosts once. The second run, on the same containers, skipped the install task on all three and reported \code{changed=0}, which is the idempotence check. The packages live in each container's writable layer, so a recreated container needs the playbook again.
 
-The playbook is also part of the automation. In the combined workflow (\code{integration-e2e.yml}) the quality-gate job runs it twice on the containers it has just built: the first run installs the tools, and the job fails unless the second run reports \code{changed=0} with no failed or unreachable host. Both run logs are uploaded as the artefact \code{ansible-run-logs}. The deploy job runs the same playbook on the server's containers after each redeploy. In run 50490745796 it did so on the EC2 server (65~s), and the recap was \code{ok=7 changed=1 unreachable=0 failed=0} on each of the three hosts. The single change per host is expected, because the redeploy had rebuilt the containers and so removed the tools that the playbook installs.
+The playbook is also part of the automation. In the combined workflow (\code{integration-e2e.yml}) the quality-gate job runs it twice on the containers it has just built: the first run installs the tools, and the job fails unless the second run reports \code{changed=0} with no failed or unreachable host. Both run logs are uploaded as the artefact \code{ansible-run-logs}. The deploy job runs the same playbook on the server's containers after each redeploy. In run 50490745796 it did so on the EC2 server (65~s), and the recap was \code{ok=7 changed=1 unreachable=0 failed=0} on each of the three hosts. The single change per host is expected, because the redeploy had rebuilt the containers and so removed the tools that the playbook installs. In the two later automated deployments on the same day (runs 50491486116 and 50492081887) no image needed rebuilding, and the recap on each container was \code{ok=6 changed=0 skipped=1}.
 
 % ---------------------------------------------------------------- Table Ansible
 \begin{table}[t]
@@ -1140,12 +1141,12 @@ Software: Python 3.11.2, scikit-learn 1.9.1, LightGBM 4.7.0, XGBoost 3.2.0, nump
 The test suites are listed in Table~\ref{tab:verify}; the Python suite includes the scale-invariance test of Section~\ref{sec:features}. The model service (\code{/health}, \code{/model-info}, \code{/results}, \code{/novelty}, \code{/examples}, \code{/predict}) accepts 168 hourly readings or the 54 features at \code{/predict} and returns HTTP 503 when no trained model is present. With each prediction it returns the six features that moved the result most, taken from LightGBM's per-feature contributions (SHAP values); these describe what the model relied on, not what causes consumption. The Angular home page shows the stored results, charts the held-out score of every site against the use-type baseline and, when the API is reachable, classifies a stored week or one uploaded by the user as a CSV file, showing those reasons in plain language (Fig.~\ref{fig:uipred}). On 30 held-out single weeks the API returned the correct class 14 times (47\%), consistent with the row-level whole-building score, since one week is a noisy sample of a building.
 
 % ---------------------------------------------------------------- Fig. prediction page
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/ui_prediction.png}
+\includegraphics[width=0.8\textwidth]{figures/ui_prediction.png}
 \caption{A classification returned through the PHP API for the building \texttt{Bear\_assembly\_Angel}, with the model's top contributing features. The model answered Low (44\%); the catalogue class of this building is High, so this single-week prediction is marked not correct. The screenshot was taken on the development machine.}
 \label{fig:uipred}
-\end{figure}
+\end{figure*}
 
 % ---------------------------------------------------------------- Table IX
 \begin{table*}[t]
@@ -1174,7 +1175,7 @@ Ansible, second run & Same containers, same log & \code{ok=6 changed=0 unreachab
 \addlinespace
 GitHub Actions runs & GitHub-hosted runners & \ciRunsNote\\
 \addlinespace
-Automated deploy job & Run 50490745796 on \code{main}, \code{deploy} job & After the \code{e2e} job passed: redeploy over SSH 93~s; \code{GET /api/health} at the public address returned status ok; Ansible on the server \code{ok=7 changed=1 unreachable=0 failed=0} on all three hosts; job total 2~min 41~s\\
+Automated deploy job & Runs 50490745796, 50491486116 and 50492081887 on \code{main} (three deployments, 19 December 2026), \code{deploy} job & Timings are from the first run, 50490745796, after the \code{e2e} job passed: redeploy over SSH 93~s; \code{GET /api/health} at the public address returned status ok; Ansible on the server \code{ok=7 changed=1 unreachable=0 failed=0} on all three hosts; job total 2~min 41~s. In the other two runs, \code{ok=6 changed=0 skipped=1} on each container\\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -1190,7 +1191,7 @@ Automated deploy job & Run 50490745796 on \code{main}, \code{deploy} job & After
 \toprule
 Issue & Handling\\
 \midrule
-nginx fails to start when the name of the PHP container cannot yet be resolved & The upstream is held in a variable and resolved per request through Docker's embedded DNS, so nginx starts first and follows a recreated container\\
+nginx fails to start when the name of the PHP container cannot yet be resolved & The upstream is held in a variable and resolved per request through Docker's embedded Domain Name System (DNS) resolver, so nginx starts first and follows a recreated container\\
 \addlinespace
 The PHP image contains only a three-building test fixture as catalogue & The real catalogue (1,469 buildings) is mounted read-only from the repository checkout\\
 \addlinespace
@@ -1198,7 +1199,7 @@ Two of the three images contain no Python, so most Ansible modules cannot run & 
 \addlinespace
 The model-service image runs as a non-root user, which cannot install packages & The inventory connects as root\\
 \addlinespace
-Packages installed by Ansible are lost when a container is recreated & Handled in the pipelines: the quality gate runs the playbook on its freshly built containers, and the deploy job runs it on the server after each redeploy (observed once, with changed=1 on each host)\\
+Packages installed by Ansible are lost when a container is recreated & Handled in the pipelines: the quality gate runs the playbook on its freshly built containers, and the deploy job runs it on the server after each redeploy (observed in three automated deployments: changed=1 on each host in the first, which rebuilt the images, and changed=0 in the other two)\\
 \addlinespace
 GitHub-hosted runners have no fixed address, so SSH restricted to the deployer's address would block the deploy job & The security group was changed to allow port 22 from any address with key-only login; acceptable only for a short-lived demonstration, and the rule should be narrowed or removed afterwards\\
 \bottomrule
@@ -1207,9 +1208,9 @@ GitHub-hosted runners have no fixed address, so SSH restricted to the deployer's
 
 \subsection{What the Automation Does and Does Not Show}\label{sec:automation-limits}
 
-A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalogue, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2. On EC2 the checks that ran were the three requests made by the deploy script, the requests timed in Table~\ref{tab:ec2}, and, in run 50490745796, the \code{/api/health} poll and the Ansible recap of the \code{deploy} job.
+A passing pipeline shows that the images build on a clean machine, that the three containers start and report healthy, and that the scripted flows (registration, login, catalogue, prediction, history) work through the proxy. It does not show that the model is accurate (Section~\ref{sec:results} does that), that the system is ready for production use, or that it is secure under load: the database is a single SQLite file, the stack serves plain HTTP, and one instance has no redundancy. The smoke and browser tests run against a stack started on the CI runner, not against EC2. On EC2 the checks that ran were the three requests made by the deploy script, the requests timed in Table~\ref{tab:ec2}, and, in the automated deployments (runs 50490745796, 50491486116 and 50492081887), the \code{/api/health} poll and the Ansible recap of the \code{deploy} job.
 
-The measurements in Table~\ref{tab:ec2} describe one instance and the first automated deployment; two further automated deployments followed on the same day (runs 50491486116 and 50492081887), in which no image needed rebuilding and the playbook reported \code{changed=0} on all three server containers. That a failing end-to-end test blocks the deployment follows from \code{needs: e2e} and was not shown with a deliberately failing run. SSH is open to all addresses, which is acceptable only for a short-lived demonstration.
+Three automated deployments were observed, all on 19 December 2026. The timings in Table~\ref{tab:ec2} belong to the first (run 50490745796, in which the images were rebuilt); in the two later runs (50491486116 and 50492081887) no image needed rebuilding and the playbook reported \code{ok=6 changed=0 skipped=1} on all three server containers. That a failing end-to-end test blocks the deployment follows from \code{needs: e2e} and was not shown with a deliberately failing run. SSH is open to all addresses, which is acceptable only for a short-lived demonstration.
 
 The Ansible recap shows that the playbook is idempotent on running containers, not that the monitoring tools are used for anything beyond the playbook's own checks. The public GitHub Pages site serves the static build, so its live classification and catalogue need a running backend. The experiments themselves are rerun with the commands of Section~\ref{sec:repro}, not by CI.
 
@@ -1230,7 +1231,7 @@ Tool or practice & How it was used & How it helped\\
 \midrule
 Command-line interface (CLI) & Data preparation, training, tests, figures, the paper build, the containers and the playbook are all run as terminal commands, for example \code{python -m backend.scripts.run_cls_reproduction}, \code{composer test}, \code{npm run build} and \code{docker compose up} & Every result can be regenerated by repeating the listed commands, with no manual notebook steps\\
 \addlinespace
-Git, GitHub and pull requests & One repository holds the code, results, pipeline definitions, deployment files and paper; branches \code{main}, \code{develop} and \code{feature/*}, merged through pull requests & Changes are traceable and reversible, and \code{main} is changed only by merges whose checks have run\\
+Git, GitHub and pull requests & One repository holds the code, results, pipeline definitions, deployment files and paper; branches \code{main}, \code{develop} and \code{feature/*}, merged through pull requests & Changes are traceable and reversible, and since mid-December 2026, changes reach \code{main} through pull requests from \code{develop}\\
 \addlinespace
 Composer, PHPStan and PHPUnit & Composer installs the PHP dependencies from a lock file; PHPStan analyses the code at level 8; PHPUnit tests the API in process against a temporary SQLite file and a fake model client & Type errors and API regressions are found without starting the model service\\
 \addlinespace
@@ -1238,13 +1239,13 @@ Angular CLI, ESLint and pytest & The Angular CLI builds and tests the frontend a
 \addlinespace
 Docker and Docker Compose & Each service is built into an image with pinned base images; one file defines the network, the volume, the start order and the health checks & Another machine with Docker runs the whole system with one command (Table~\ref{tab:containers})\\
 \addlinespace
-GitHub Actions & Three path-filtered component workflows, the combined integration and E2E gate with its gated deploy job, and the page workflow (Fig.~\ref{fig:cicd}) & A failure points to one component; the deploy job runs only after the end-to-end tests pass (one automated deployment observed); the public page updates without manual copying\\
+GitHub Actions & Three path-filtered component workflows, the combined integration and E2E gate with its gated deploy job, and the page workflow (Fig.~\ref{fig:cicd}) & A failure points to one component; the deploy job runs only after the end-to-end tests pass (three automated deployments observed); the public page updates without manual copying\\
 \addlinespace
 Playwright and the smoke script & Browser and API tests of the running three-container stack & Faults that only appear when the services are connected, such as a wrong proxy path, are caught\\
 \addlinespace
 Ansible & Inventory of the three containers over \code{docker exec}; an idempotent playbook that installs and verifies \code{curl}, \code{htop} and \code{ps} & The same configuration is applied to all containers in one command and a repeat run changes nothing (Table~\ref{tab:ansible})\\
 \addlinespace
-AWS EC2 & Provisioning and deploy scripts and a deploy job gated on the E2E job (Section~\ref{sec:ec2}) &  The stack runs on a cloud instance reachable over the internet; since run 50490745796 a push to \code{main} that passes the E2E job redeploys it automatically\\
+AWS EC2 & Provisioning and deploy scripts and a deploy job gated on the E2E job (Section~\ref{sec:ec2}) &  The stack runs on a cloud instance reachable over the internet; since run 50490745796 (three automated deployments observed) a push to \code{main} that passes the E2E job redeploys it automatically\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1254,7 +1255,7 @@ AWS EC2 & Provisioning and deploy scripts and a deploy job gated on the E2E job 
 
 We reproduced the performance-class classification of Raymand et al.~\cite{raymand2023} on BDG2 with transparent, scale-free load-shape features that cannot encode consumption level or floor area. With the base paper's random building split, four tree ensembles scored 0.595 to 0.607 weighted F1, in the same band as the base paper's 0.604 to 0.622. Round one, pre-specified except for the search budget of V2, tried to improve on the base paper by changing the model and did not succeed (best mean 0.604). Round two added 149 scale-free meter and weather features, ensembles and stacking, and finally public metadata that the base paper's pipeline did not take as explicit inputs. With those extended features and metadata, the post hoc mean over 15 random splits was 0.635, which cannot be told apart from the base paper's single-split 0.622. The firm result is the paired gain over our own reproduction on identical splits (+0.038, 95\% interval 0.031 to 0.044, better on all 15; Section~\ref{sec:res-improve2}). The pre-specified rule, a mean above 0.622 by more than one standard deviation, was not met by any variant, and the variants that use meter and weather data only (pooled means 0.610 to 0.625) were level with the base paper. Because our cohort and class cutoffs are our own, this is not a head-to-head comparison. The split-to-split standard deviation of the score (0.011 to 0.034) is comparable to the gain that the base paper reports from pipeline optimisation (0.018), so comparisons on this task need repeated splits and paired differences. We still argue that substantially higher scores on this label would require inputs built from its own ingredients; the extra shape features carry partial information about size (grouped $R^2$ up to 0.38 for log consumption), which is a caveat to the gains. A ladder of stricter protocols showed that building-level weighted F1 falls from 0.73 to 0.77 with random rows to 0.59 with unseen buildings, and to 0.53 to 0.55 with unseen sites. The scores stay well above a use-type-only baseline (0.34) and a majority-class baseline (0.16). The step to unseen sites was small on average and not firmly separable from noise, but per-site results of the ladder's LightGBM ranged from 0.05 to 0.86. To our knowledge, within the searches described above, no prior study has evaluated BDG2 performance-class classification with whole sites held out. Future work could repeat P3 over several seeds and with paired intervals, add the base paper's pattern-based features, repeat round two with the full 20 confirmation seeds, and test whether a few labelled buildings at a new site can correct weak sites such as Gator in the ladder.
 
-The study was carried out with DevOps practice: scripted command-line steps, version control on GitHub with feature branches and pull requests, three Docker containers (an Angular application behind nginx, a PHP API and a Python model service) started with Docker Compose, separate path-filtered GitHub Actions pipelines for each component, a combined integration and end-to-end gate that blocks deployment when it fails, and Ansible configuration of the running containers.  The stack was first deployed to one AWS EC2 instance by the repository's deploy script, run by hand from AWS CloudShell. Since run 50490745796 the gated \code{deploy} job deploys it automatically after the E2E job passes and then runs Ansible on the server's containers; one automated deployment has been observed (Section~\ref{sec:ec2}).{} This made the software build repeatable and the application runnable on another machine; the experiments are rerun with the commands listed in Section~\ref{sec:repro}, not by CI.
+The study was carried out with DevOps practice: scripted command-line steps, version control on GitHub with feature branches and pull requests, three Docker containers (an Angular application behind nginx, a PHP API and a Python model service) started with Docker Compose, separate path-filtered GitHub Actions pipelines for each component, a combined integration and end-to-end gate that blocks deployment when it fails, and Ansible configuration of the running containers.  The stack was first deployed to one AWS EC2 instance by the repository's deploy script, run by hand from AWS CloudShell. Since run 50490745796 the gated \code{deploy} job deploys it automatically after the E2E job passes and then runs Ansible on the server's containers; three automated deployments have been observed, all on 19 December 2026 (runs 50490745796, 50491486116 and 50492081887; Section~\ref{sec:ec2}).{} This made the software build repeatable and the application runnable on another machine; the experiments are rerun with the commands listed in Section~\ref{sec:repro}, not by CI.
 
 % ======================================================================
 % Appendix tables are defined before the appendices so that they float to the
@@ -1303,7 +1304,7 @@ Development-split models & Development-split study (Section~\ref{sec:res-dev}) &
 \end{tabularx}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[b]
 \centering
 \caption{Fold construction of the protocol ladder (30,000-row sample, seed 42; 1,000 bootstrap resamples over buildings, seed 0).}
 \label{tab:folds}
@@ -1374,7 +1375,7 @@ Table~\ref{tab:folds} gives the fold construction of the protocol ladder, Table~
 
 
 
-\begin{table}[!htb]
+\par\medskip\noindent\begin{minipage}{\columnwidth}\makeatletter\def\@captype{table}\makeatother
 \centering
 \caption{Row-level weighted F1 of the protocol ladder (every test week scored as one item). P2 values are means $\pm$ sd over five seeds.}
 \label{tab:rowlevel}
@@ -1390,9 +1391,9 @@ Majority class & 0.174 & 0.177 & 0.172 \pmsd{} 0.001 & 0.164\\
 Use type only & 0.418 & 0.412 & 0.401 \pmsd{} 0.008 & 0.344\\
 \bottomrule
 \end{tabular*}
-\end{table}
+\end{minipage}\par\medskip
 
-\begin{table}[!htb]
+\par\medskip\noindent\begin{minipage}{\columnwidth}\makeatletter\def\@captype{table}\makeatother
 \centering
 \caption{Model fitting times in seconds (4 CPU cores; Gradient Boosting is single-threaded). Building table: mean (sd) over the five reproduction splits, one fit on the 80\% training part. Building-week table: one fit on 80,000 rows. The ladder's result file does not record run times.}
 \label{tab:times}
@@ -1409,7 +1410,7 @@ LightGBM & 9.8 (5.8) & 441 & 311\\
 XGBoost & 11.2 (0.6) & 237 & 259\\
 \bottomrule
 \end{tabular*}
-\end{table}
+\end{minipage}\par\medskip
 
 
 % ======================================================================
