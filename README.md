@@ -344,7 +344,6 @@ at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.
 
 Port 8080 (PHP) and 5000 (ML) are not opened. Outbound traffic is the AWS default (all allowed).
 
-![Security group inbound rules](docs/evidence/aws_security_group.png)
 
 ### Deploy commands
 
