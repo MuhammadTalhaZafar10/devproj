@@ -91,7 +91,7 @@ mean test weighted F1 and standard deviation):
 | LightGBM | 0.595 ± 0.013 | not in paper |
 | XGBoost | 0.607 ± 0.019 | not in paper |
 
-The paper's best pipeline (0.622) was not exceeded: a bounded, pre-specified improvement attempt peaked at 0.604.
+The paper's best pipeline (0.622) was not exceeded by the first improvement attempt (best mean 0.604). A second attempt (149 extra scale-free meter and weather features, ensembles, then site climate and public metadata) gave a mean test weighted F1 of 0.635 over 15 random splits (95% bootstrap interval 0.627 to 0.644) for the variant that also uses metadata (use type, year built, floors) the paper's pipeline did not use. That is above the paper's single-split 0.622 and 0.038 above our own reproduction on identical splits (better on all 15). The pre-specified rule (mean above 0.622 by more than one sd) was not met by any variant, and the meter-only variants (pooled means 0.610 to 0.625) were level with the paper. Our cohort (1,470 vs 1,494 buildings) and tercile cutoffs are our own, so this is not a head-to-head comparison. Details: `reports/cls_improvement2.json` and the manuscript.
 
 **Dataset.** Building Data Genome Project 2: Miller, C. et al. (2020), "The Building Data Genome Project 2, energy meter
 data from the ASHRAE Great Energy Predictor III competition", *Scientific Data* 7, 368,

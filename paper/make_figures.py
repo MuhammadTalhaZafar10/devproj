@@ -23,6 +23,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 R = json.loads((ROOT / "reports" / "classification_results.json").read_text())
 N = json.loads((ROOT / "reports" / "cls_novelty_results.json").read_text())
 I = json.loads((ROOT / "reports" / "cls_improvement.json").read_text())
+J2 = json.loads((ROOT / "reports" / "cls_improvement2.json").read_text())
 A = pd.read_parquet(ROOT / "data" / "processed" / "bdg2_cls_buildings.parquet")
 
 from matplotlib import font_manager as _fm
@@ -179,6 +180,64 @@ def improvement():
     save(fig, "fig9_improvement")
 
 
+# ---- Round two: pooled statistics and Fig 10 ---------------------------------------------------
+R2_VARIANTS = ["V0", "V4", "V5", "V6", "V7", "V8", "V9"]
+R2_LABELS = {"V0": "V0  Random Forest, 66 features", "V4": "V4  Random Forest, + A1 (215)",
+             "V5": "V5  V4 + feature selection", "V6": "V6  soft vote of five models",
+             "V7": "V7  stacking of the five models", "V8": "V8  best of V4 to V7, + site climate (219)",
+             "V9": "V9  best of V4 to V7, + metadata (240)"}
+
+
+def round2_pooled(resamples: int = 10000) -> dict:
+    """Pooled statistics over the 15 splits (primary seeds 0-4 and confirmation seeds 100-109).
+
+    Percentile bootstrap over the 15 splits: the mean, and the paired difference to V0.
+    """
+    per = {v: np.array(J2["primary"]["summary"][v]["per_seed_f1"] + J2["confirmation"]["summary"][v]["per_seed_f1"])
+           for v in R2_VARIANTS}
+    rng = np.random.default_rng(1)
+    idx = rng.integers(0, 15, size=(resamples, 15))
+    out = {}
+    for v in R2_VARIANTS:
+        a, diff = per[v], per[v] - per["V0"]
+        bm, bd = a[idx].mean(axis=1), diff[idx].mean(axis=1)
+        out[v] = {"mean": float(a.mean()), "sd": float(a.std()), "above_paper": int((a > PAPER_BEST).sum()),
+                  "mean_ci95": [float(x) for x in np.percentile(bm, [2.5, 97.5])],
+                  "paired_gain": float(diff.mean()), "paired_ci95": [float(x) for x in np.percentile(bd, [2.5, 97.5])],
+                  "better_than_V0": int((diff > 0).sum()), "min": float(a.min()), "max": float(a.max())}
+    out["_method"] = f"percentile bootstrap, {resamples} resamples over the 15 splits, numpy default_rng(1)"
+    (OUT / "round2_pooled.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+def round2():
+    pooled = round2_pooled()
+    for v in R2_VARIANTS:
+        p = pooled[v]
+        print(f"{v}: pooled {p['mean']:.3f} sd {p['sd']:.3f} CI {p['mean_ci95'][0]:.3f}-{p['mean_ci95'][1]:.3f} "
+              f"above {p['above_paper']}/15; gain {p['paired_gain']:+.3f} CI {p['paired_ci95'][0]:.3f}-{p['paired_ci95'][1]:.3f} "
+              f"better {p['better_than_V0']}/15")
+    paper = J2["paper_reference"]["best_pipeline_f1"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3), sharey=True)
+    y = np.arange(len(R2_VARIANTS))[::-1]
+    for ax, key, title in ((axes[0], "primary", "(a) Primary splits, seeds 0 to 4"),
+                           (axes[1], "confirmation", "(b) Confirmation splits, seeds 100 to 109")):
+        summ = J2[key]["summary"]
+        for yi, v in zip(y, R2_VARIANTS):
+            r = summ[v]
+            col = {"V0": INK, "V8": "#2B6CB0", "V9": MED}.get(v, TEAL)
+            ax.errorbar(r["f1_mean"], yi, xerr=r["f1_sd"], fmt="o", color=col, capsize=3, ms=6, zorder=3)
+            ax.plot(r["per_seed_f1"], [yi] * len(r["per_seed_f1"]), ".", color=SLATE, alpha=0.55, ms=4.5, zorder=2)
+        ax.axvline(paper, color=SLATE, lw=1.6)
+        ax.set_title(title, loc="left", fontsize=9.5)
+        ax.set_xlim(0.55, 0.70); ax.set_ylim(-0.6, len(R2_VARIANTS) - 0.2)
+        ax.set_xlabel("Test weighted F1 (mean $\\pm$ sd; dots: splits)", fontsize=9)
+        ax.grid(axis="x", color="#D3DCDB", lw=0.6)
+    axes[0].text(paper + 0.002, len(R2_VARIANTS) - 0.55, f"paper best {paper:.3f}", fontsize=8, color=SLATE)
+    axes[0].set_yticks(y); axes[0].set_yticklabels([R2_LABELS[v] for v in R2_VARIANTS], fontsize=8)
+    fig.tight_layout(); save(fig, "fig10_round2")
+
+
 if __name__ == "__main__":
-    for f in (eui, reproduction, two_splits, ladder, per_site, confusion, importance, improvement):
+    for f in (eui, reproduction, two_splits, ladder, per_site, confusion, importance, improvement, round2):
         f()
