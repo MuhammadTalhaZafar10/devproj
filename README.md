@@ -8,7 +8,7 @@ performance classes from the shape of one week of hourly meter readings. It repr
 re-evaluates the classifier under stricter validation protocols (the research contribution). The classifier is served
 by a three-tier application: an Angular frontend, a PHP REST API (Slim 4, SQLite) and a Python ML inference service
 (Flask behind gunicorn). The three tiers run as Docker containers on one Compose network, are tested by three GitHub
-Actions workflows, are configured by an Ansible playbook, and have deployment scripts for one AWS EC2 instance. The
+Actions workflows, are configured by an Ansible playbook, and are deployed to one AWS EC2 instance by scripts and by a gated GitHub Actions job. The
 research is written up as an IEEE Transactions-format manuscript in `paper/`.
 
 Research and teaching prototype. It is not an energy audit and must not drive investment or compliance decisions.
@@ -25,6 +25,7 @@ Research and teaching prototype. It is not an energy audit and must not drive in
 | Pipeline 1: PHP backend CI | [backend-ci.yml](.github/workflows/backend-ci.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612581) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/backend-ci.yml) |
 | Pipeline 2: frontend CI | [frontend-ci.yml](.github/workflows/frontend-ci.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612631) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/frontend-ci.yml) |
 | Pipeline 3: combined E2E quality gate | [integration-e2e.yml](.github/workflows/integration-e2e.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612670) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/integration-e2e.yml) |
+| Automated deploy run (E2E gate passed, then deployed to EC2) | <https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50490745796> |
 | Pull requests (feature → develop → main) | <https://github.com/MuhammadTalhaZafar10/devproj/pulls?q=is%3Apr+is%3Amerged> |
 | Branches (`main`, `develop`, `feature/*`) | <https://github.com/MuhammadTalhaZafar10/devproj/branches/all> |
 | PHP backend | [backend-php/](backend-php/) · [Dockerfile](backend-php/Dockerfile) · [tests](backend-php/tests/) |
@@ -283,7 +284,10 @@ workflow, which is the only one that starts all three containers.
 (`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, environment `production`). GitHub therefore never
 starts it unless every smoke check and Playwright test passed. The job reads the secrets `EC2_HOST`, `EC2_USER` and
 `EC2_SSH_KEY`; if `EC2_HOST` is not set it prints a notice and skips the SSH steps, otherwise it redeploys
-(`git reset --hard origin/main && docker compose up -d --build`) and polls `/api/health` on the instance.
+(`git fetch` of `main`, then `sudo docker compose up -d --build`), polls `/api/health` on the instance and runs the
+Ansible playbook on the server's containers. The three secrets are now set: in run
+[50490745796](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50490745796) on `main` (commit `f656b20`,
+19 Dec 2026) the `e2e` job passed and the `deploy` job then ran for real (see section 5).
 
 **Green-check screenshots** (captured from the Actions page into `docs/evidence/`):
 
@@ -304,8 +308,9 @@ Container evidence already in the repository (local run): [docs/evidence/docker_
 
 ### EC2 instance
 
-Status: **deployed and live.** The instance was provisioned with `deploy/ec2_provision.sh` and the stack was deployed
-with `deploy/ec2_deploy.sh`, both run from AWS CloudShell in the project's region. The deploy script's own check and an
+Status: **deployed and live.** The instance was provisioned with `deploy/ec2_provision.sh` and the stack was first
+deployed by hand with `deploy/ec2_deploy.sh`, both run from AWS CloudShell in the project's region. Since workflow run
+50490745796 the gated `deploy` job also deploys automatically (next subsection). The deploy script's own check and an
 independent request from the development machine both returned HTTP 200 from `/`, `/api/health` (PHP reports the model
 service reachable and the model loaded) and `/api/buildings` (1,469 buildings).
 
@@ -323,6 +328,19 @@ service reachable and the model loaded) and `/api/buildings` (1,469 buildings).
 
 Live URL: <http://3.25.146.207/> (API health: <http://3.25.146.207/api/health>)
 
+**Automated deployment.** On 19 Dec 2026 [workflow run 50490745796](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50490745796)
+on `main` (commit `f656b20`) passed the `e2e` job, and the `deploy` job (`needs: e2e`) then ran for real:
+
+| Step | Result | Time |
+|---|---|---|
+| Redeploy over SSH | `git fetch` of `main`, `sudo docker compose up -d --build` | 93 s |
+| Verify the deployed API | `GET http://3.25.146.207/api/health` returned status ok | 1 s |
+| Configure the deployed containers with Ansible | `bdg2-frontend`, `bdg2-ml`, `bdg2-php`: each `ok=7 changed=1 unreachable=0 failed=0` | 65 s |
+
+The whole `deploy` job took 2 min 41 s (13:06:02 to 13:08:43 UTC). `changed=1` on the server is expected: the rebuilt
+containers had lost the tools that the playbook installs. Only this one automated deployment has been observed; that a
+failing E2E test blocks a deploy follows from `needs: e2e` and was not shown with a deliberately failing run.
+
 Response times measured from the development machine in Pakistan to the instance in Sydney on 2026-12-18, one request
 at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.41 to 0.55, 20 requests);
 `GET /api/buildings?per_page=20` 0.44 s (0.42 to 0.50, 10 requests); `POST /api/predictions` 0.46 s (0.45 to 0.55,
@@ -338,7 +356,7 @@ at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 22 | TCP | `13.239.30.77/32` (the deployer's address only) | SSH for the deploy script |
+| 22 | TCP | `0.0.0.0/0` (any address; key-only login) | SSH for the deploy script and for the GitHub-hosted runner of the `deploy` job. Originally restricted to the deployer's address; widened because runners have no fixed address. Acceptable only for a short-lived demo |
 | 80 | TCP | `0.0.0.0/0` | The application (nginx frontend, plain HTTP) |
 | 443 | TCP | `0.0.0.0/0` | Opened, but the stack serves HTTP on port 80 only |
 
@@ -361,7 +379,7 @@ export AWS_REGION=ap-southeast-2      # the project's region
 `ec2_provision.sh` installs Docker Engine and the Compose plugin through user data on first boot.
 `ec2_deploy.sh` writes an `.env` with `CORS_ORIGINS=http://<ip>,http://localhost` and `WEB_CONCURRENCY=1`, waits for the
 three containers to be healthy and then requests `/`, `/api/health` and `/api/buildings?per_page=1` through the public IP.
-After the first manual deploy, pushes to `main` redeploy through the gated `deploy` job once the repository secrets are set.
+The first deployment was manual. Now that the repository secrets `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` are set, a push to `main` that passes the E2E job redeploys through the gated `deploy` job.
 
 ### Ansible
 
@@ -387,7 +405,7 @@ cd ansible
 **Automated:** the combined pipeline ([`integration-e2e.yml`](.github/workflows/integration-e2e.yml)) runs this playbook twice on
 the containers it has just built, on every push and pull request. It fails unless the second run reports `changed=0`,
 and it uploads both logs as the `ansible-run-logs` artifact. The deploy job runs the same playbook on the EC2 server's
-containers after each redeploy.
+containers after each redeploy (observed in run 50490745796: `ok=7 changed=1` on all three hosts).
 
 Full terminal output of both runs: [ansible/playbook_run.log](ansible/playbook_run.log). The play recaps, verbatim:
 
@@ -549,9 +567,11 @@ push to `main` can reach the deploy job.
 
 - The public GitHub Pages copy (https://muhammadtalhazafar10.github.io/devproj/) is a static build with no PHP or ML
   backend behind it. The full application needs the Compose stack.
-- The EC2 deployment (section 5) was made with the scripts in `deploy/` from AWS CloudShell. The `deploy` job of
-  `integration-e2e.yml` skips its SSH step until the `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` secrets are set, and
-  the security group accepts SSH only from the deployer's address, so redeploys are run with `deploy/ec2_deploy.sh`.
+- The first EC2 deployment (section 5) was made by hand with the scripts in `deploy/` from AWS CloudShell. Since run
+  50490745796 the `deploy` job of `integration-e2e.yml` deploys automatically, but only one automated deployment has
+  been observed, and a failing E2E test blocking a deploy was not demonstrated with a deliberately failing run.
+- SSH (port 22) on the security group is open to all addresses, with key-only login, so that GitHub-hosted runners can
+  reach the server. This is acceptable only for a short-lived demo; narrow or close the rule afterwards.
 - The stack serves plain HTTP only. Port 443 is open in the security group but nothing listens on it.
 - Packages installed by Ansible go into each container's writable layer and are lost when a container is recreated
   (`--force-recreate`, a rebuild); run the playbook again.
