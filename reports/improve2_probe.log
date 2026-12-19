@@ -1,0 +1,38 @@
+[09:13:26] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 0 finished tasks
+[09:13:26] 18 tasks to run, 0 already in cls_improvement2.partial.json
+[09:13:54] done probe:log_mean_kwh:base + spectrum (24s) [1/18]
+[09:13:56] done probe:log_mean_kwh:base + temperature (27s) [2/18]
+[09:14:17] done probe:log_mean_kwh:base (66) (48s) [3/18]
+[09:14:33] done probe:log_mean_kwh:base + daily_profile (39s) [4/18]
+[09:14:34] done probe:log_mean_kwh:base + dynamics (37s) [5/18]
+[09:14:52] done probe:log_mean_kwh:base + base_load (35s) [6/18]
+[09:15:03] done probe:log_mean_kwh:base + long_term (31s) [7/18]
+[09:15:38] done probe:log_mean_kwh:base + weekly_stability (64s) [8/18]
+[09:15:41] done probe:log_sqm:base (66) (49s) [9/18]
+[09:15:49] done probe:log_mean_kwh:base + all A1 (140s) [10/18]
+[09:16:11] done probe:log_sqm:base + temperature (33s) [11/18]
+[09:16:13] done probe:log_sqm:base + spectrum (33s) [12/18]
+[09:16:22] done probe:log_sqm:base + daily_profile (33s) [13/18]
+[09:16:40] done probe:log_sqm:base + dynamics (29s) [14/18]
+[09:16:42] done probe:log_sqm:base + base_load (29s) [15/18]
+[09:16:49] done probe:log_sqm:base + long_term (27s) [16/18]
+[09:17:06] done probe:log_sqm:base + all A1 (122s) [17/18]
+[09:17:20] done probe:log_sqm:base + weekly_stability (41s) [18/18]
+[09:17:20] {"target": "log_mean_kwh", "config": "base (66)", "grouped_r2": 0.293327054172695, "random_r2": 0.5133937528547058}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + all A1", "grouped_r2": 0.3818181683636527, "random_r2": 0.5670424767441755}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + temperature", "grouped_r2": 0.28311698722659073}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + spectrum", "grouped_r2": 0.2985368165576371}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + daily_profile", "grouped_r2": 0.36261558463178867}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + dynamics", "grouped_r2": 0.3571105548565402}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + base_load", "grouped_r2": 0.2797624969211918}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + long_term", "grouped_r2": 0.2841101998950025}
+[09:17:20] {"target": "log_mean_kwh", "config": "base + weekly_stability", "grouped_r2": 0.3758418358845166}
+[09:17:20] {"target": "log_sqm", "config": "base (66)", "grouped_r2": 0.14360859672545134, "random_r2": 0.39688093955479575}
+[09:17:20] {"target": "log_sqm", "config": "base + all A1", "grouped_r2": 0.2309326378450427, "random_r2": 0.5009790773031573}
+[09:17:20] {"target": "log_sqm", "config": "base + temperature", "grouped_r2": 0.13806623947412444}
+[09:17:20] {"target": "log_sqm", "config": "base + spectrum", "grouped_r2": 0.1313610283790183}
+[09:17:20] {"target": "log_sqm", "config": "base + daily_profile", "grouped_r2": 0.19960688133469984}
+[09:17:20] {"target": "log_sqm", "config": "base + dynamics", "grouped_r2": 0.15479492868906874}
+[09:17:20] {"target": "log_sqm", "config": "base + base_load", "grouped_r2": 0.14668090132243128}
+[09:17:20] {"target": "log_sqm", "config": "base + long_term", "grouped_r2": 0.12807662804476183}
+[09:17:20] {"target": "log_sqm", "config": "base + weekly_stability", "grouped_r2": 0.22071130150205553}
