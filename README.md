@@ -26,6 +26,7 @@ Research and teaching prototype. It is not an energy audit and must not drive in
 | Pipeline 2: frontend CI | [frontend-ci.yml](.github/workflows/frontend-ci.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612631) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/frontend-ci.yml) |
 | Pipeline 3: combined E2E quality gate | [integration-e2e.yml](.github/workflows/integration-e2e.yml) · [green run](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50232612670) · [all runs](https://github.com/MuhammadTalhaZafar10/devproj/actions/workflows/integration-e2e.yml) |
 | Automated deploy run (E2E gate passed, then deployed to EC2) | <https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50490745796> |
+| Deploy with SSH closed to the internet | <https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50506576015> |
 | Pull requests (feature → develop → main) | <https://github.com/MuhammadTalhaZafar10/devproj/pulls?q=is%3Apr+is%3Amerged> |
 | Branches (`main`, `develop`, `feature/*`) | <https://github.com/MuhammadTalhaZafar10/devproj/branches/all> |
 | PHP backend | [backend-php/](backend-php/) · [Dockerfile](backend-php/Dockerfile) · [tests](backend-php/tests/) |
@@ -269,7 +270,7 @@ Workflows live in `.github/workflows/`. The Actions page is https://github.com/M
 |---|---|---|---|
 | [`backend-ci.yml`](.github/workflows/backend-ci.yml) | push and pull request on `main`, `develop`, only when `backend-php/**` or the workflow file changes; manual dispatch | PHP 8.3 setup, `composer validate`, `composer install`, `composer lint` (php -l), `composer stan` (PHPStan level 8), `composer test` (PHPUnit) | `backend-php-build`: `junit.xml` and a source tarball |
 | [`frontend-ci.yml`](.github/workflows/frontend-ci.yml) | push and pull request on `main`, `develop`, only when `frontend/**` or the workflow file changes; manual dispatch | Node 22, `npm ci`, ESLint, `tsc --noEmit`, Karma unit tests in headless Chrome, production build | `angular-dist`: the built app |
-| [`integration-e2e.yml`](.github/workflows/integration-e2e.yml) | push and pull request on `main`, `develop`, no path filter; manual dispatch | Job `e2e`: `docker compose config`, `docker compose up -d --build`, wait for healthy containers, `e2e/smoke.sh`, Playwright tests. Job `deploy`: SSH redeploy to EC2 | `playwright-report`, `smoke-log` |
+| [`integration-e2e.yml`](.github/workflows/integration-e2e.yml) | push and pull request on `main`, `develop`, no path filter; manual dispatch | Job `e2e`: `docker compose config`, `docker compose up -d --build`, wait for healthy containers, `e2e/smoke.sh`, Playwright tests. Job `deploy`: open SSH for the runner only, SSH redeploy to EC2, close SSH | `playwright-report`, `smoke-log` |
 
 Two further workflows exist outside the assignment's three: `ml-ci.yml` (pytest, only when `backend/**` or `ml-service/**`
 changes) and `pages.yml` (publishes the static Angular build to GitHub Pages on push to `main`).
@@ -282,10 +283,15 @@ workflow, which is the only one that starts all three containers.
 
 **Deployment gate.** In `integration-e2e.yml` the `deploy` job declares `needs: e2e` and runs only on a push to `main`
 (`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`, environment `production`). GitHub therefore never
-starts it unless every smoke check and Playwright test passed. The job reads the secrets `EC2_HOST`, `EC2_USER` and
-`EC2_SSH_KEY`; if `EC2_HOST` is not set it prints a notice and skips the SSH steps, otherwise it redeploys
+starts it unless every smoke check and Playwright test passed. The job reads the five repository secrets `EC2_HOST`, `EC2_USER`,
+`EC2_SSH_KEY`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (names only; no values are in the repository). Port 22 of
+the instance is closed to the internet, so the job first runs the step "Open SSH for this runner only" (it looks up
+the runner's public address and adds an inbound rule for port 22 for that single address, `/32`; the AWS keys belong to an
+IAM user whose only permissions are `ec2:AuthorizeSecurityGroupIngress` and `ec2:RevokeSecurityGroupIngress` on this one
+security group). If `EC2_HOST` is not set it prints a notice and skips the SSH steps, otherwise it redeploys
 (`git fetch` of `main`, then `sudo docker compose up -d --build`), polls `/api/health` on the instance and runs the
-Ansible playbook on the server's containers. The three secrets are now set: in run
+Ansible playbook on the server's containers. The last step, "Close SSH for this runner" (`if: always()`), removes the
+rule again, also after a failed deploy. The secrets are now set: in run
 [50490745796](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50490745796) on `main` (commit `f656b20`,
 19 Dec 2026) the `e2e` job passed and the `deploy` job then ran for real (see section 5).
 
@@ -338,7 +344,13 @@ on `main` (commit `f656b20`) passed the `e2e` job, and the `deploy` job (`needs:
 | Configure the deployed containers with Ansible | `bdg2-frontend`, `bdg2-ml`, `bdg2-php`: each `ok=7 changed=1 unreachable=0 failed=0` | 65 s |
 
 The whole `deploy` job took 2 min 41 s (13:06:02 to 13:08:43 UTC). `changed=1` on the server is expected: the rebuilt
-containers had lost the tools that the playbook installs. Only this one automated deployment has been observed; that a
+containers had lost the tools that the playbook installs. Several more automated deployments followed on the same day
+(among them runs 50491486116 and 50492081887). The latest, [run 50506576015](https://github.com/MuhammadTalhaZafar10/devproj/actions/runs/50506576015)
+on `main` (deploy job 16:22:29 to 16:22:52 UTC), deployed successfully with port 22 closed to the internet: the job opened the
+port for the runner, redeployed, the health check passed, Ansible on the server reported `ok=6 changed=0` on all three
+containers, and the job closed the port again. From the development machine port 22 was unreachable both before and after
+that run. Earlier on 19 Dec 2026 the port had been briefly open to all addresses (key-only login) so that the first
+automated deployments could run; that rule was then removed and replaced by the open-for-the-runner-only step. That a
 failing E2E test blocks a deploy follows from `needs: e2e` and was not shown with a deliberately failing run.
 
 Response times measured from the development machine in Pakistan to the instance in Sydney on 2026-12-18, one request
@@ -356,7 +368,7 @@ at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.
 
 | Port | Protocol | Source | Purpose |
 |---|---|---|---|
-| 22 | TCP | `0.0.0.0/0` (any address; key-only login) | SSH for the deploy script and for the GitHub-hosted runner of the `deploy` job. Originally restricted to the deployer's address; widened because runners have no fixed address. Acceptable only for a short-lived demo |
+| 22 | TCP | Closed to the internet. The only standing rule is the single address from which the instance was first provisioned | SSH. The `deploy` job opens port 22 for its own runner's address only (`/32`) for the length of a deployment and closes it again (`if: always()`). The earlier rule `0.0.0.0/0` on port 22 was removed on 19 Dec 2026 |
 | 80 | TCP | `0.0.0.0/0` | The application (nginx frontend, plain HTTP) |
 | 443 | TCP | `0.0.0.0/0` | Opened, but the stack serves HTTP on port 80 only |
 
@@ -379,7 +391,7 @@ export AWS_REGION=ap-southeast-2      # the project's region
 `ec2_provision.sh` installs Docker Engine and the Compose plugin through user data on first boot.
 `ec2_deploy.sh` writes an `.env` with `CORS_ORIGINS=http://<ip>,http://localhost` and `WEB_CONCURRENCY=1`, waits for the
 three containers to be healthy and then requests `/`, `/api/health` and `/api/buildings?per_page=1` through the public IP.
-The first deployment was manual. Now that the repository secrets `EC2_HOST`, `EC2_USER` and `EC2_SSH_KEY` are set, a push to `main` that passes the E2E job redeploys through the gated `deploy` job.
+The first deployment was manual. Now that the repository secrets `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, a push to `main` that passes the E2E job redeploys through the gated `deploy` job.
 
 ### Ansible
 
@@ -405,7 +417,7 @@ cd ansible
 **Automated:** the combined pipeline ([`integration-e2e.yml`](.github/workflows/integration-e2e.yml)) runs this playbook twice on
 the containers it has just built, on every push and pull request. It fails unless the second run reports `changed=0`,
 and it uploads both logs as the `ansible-run-logs` artifact. The deploy job runs the same playbook on the EC2 server's
-containers after each redeploy (observed in run 50490745796: `ok=7 changed=1` on all three hosts).
+containers after each redeploy (observed in run 50490745796: `ok=7 changed=1` on all three hosts; in later runs such as 50506576015: `ok=6 changed=0`).
 
 Full terminal output of both runs: [ansible/playbook_run.log](ansible/playbook_run.log). The play recaps, verbatim:
 
@@ -568,10 +580,8 @@ push to `main` can reach the deploy job.
 - The public GitHub Pages copy (https://muhammadtalhazafar10.github.io/devproj/) is a static build with no PHP or ML
   backend behind it. The full application needs the Compose stack.
 - The first EC2 deployment (section 5) was made by hand with the scripts in `deploy/` from AWS CloudShell. Since run
-  50490745796 the `deploy` job of `integration-e2e.yml` deploys automatically, but only one automated deployment has
-  been observed, and a failing E2E test blocking a deploy was not demonstrated with a deliberately failing run.
-- SSH (port 22) on the security group is open to all addresses, with key-only login, so that GitHub-hosted runners can
-  reach the server. This is acceptable only for a short-lived demo; narrow or close the rule afterwards.
+  50490745796 the `deploy` job of `integration-e2e.yml` deploys automatically, but the several automated deployments were all observed on one day (19 Dec 2026) on one
+  instance, and a failing E2E test blocking a deploy was not demonstrated with a deliberately failing run.
 - The stack serves plain HTTP only. Port 443 is open in the security group but nothing listens on it.
 - Packages installed by Ansible go into each container's writable layer and are lost when a container is recreated
   (`--force-recreate`, a rebuild); run the playbook again.
