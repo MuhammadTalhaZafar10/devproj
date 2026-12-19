@@ -1,0 +1,193 @@
+[09:19:43] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 18 finished tasks
+[09:19:43] 20 tasks to run, 18 already in cls_improvement2.partial.json
+/usr/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[09:47:47] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 18 finished tasks
+[09:47:47] 50 tasks to run, 18 already in cls_improvement2.partial.json
+/usr/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[20:12:00] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 18 finished tasks
+[20:12:00] 50 tasks to run, 18 already in cls_improvement2.partial.json
+[20:22:16] done primary:0:A2 (610s) [1/50]  V8=0.620
+[20:22:19] done primary:0:A1 (612s) [2/50]  V0=0.602 V4=0.630 V5=0.630 V6=0.617 V7=0.607
+[20:22:20] done primary:0:B (615s) [3/50]  V9=0.625
+[20:22:26] done primary:1:B (620s) [4/50]  V9=0.617
+[20:31:38] done primary:1:A2 (562s) [5/50]  V8=0.638
+[20:31:54] done primary:2:A2 (568s) [6/50]  V8=0.648
+[20:32:00] done primary:1:A1 (581s) [7/50]  V0=0.607 V4=0.641 V5=0.641 V6=0.643 V7=0.643
+[20:32:01] done primary:2:B (580s) [8/50]  V9=0.657
+[20:40:13] done primary:2:A1 (515s) [9/50]  V0=0.630 V4=0.649 V5=0.649 V6=0.655 V7=0.645
+[20:40:25] done primary:3:B (511s) [10/50]  V9=0.656
+[20:40:32] done primary:3:A1 (512s) [11/50]  V0=0.600 V4=0.626 V5=0.626 V6=0.612 V7=0.625
+[20:40:36] done primary:3:A2 (516s) [12/50]  V8=0.649
+[20:49:19] done primary:4:A2 (534s) [13/50]  V8=0.618
+[20:49:19] done primary:4:B (546s) [14/50]  V9=0.619
+[20:49:52] done primary:4:A1 (560s) [15/50]  V0=0.582 V4=0.602 V5=0.573 V6=0.611 V7=0.612
+[20:50:01] done confirm:100:B (565s) [16/50]  V9=0.637
+[20:57:58] done confirm:100:A1 (519s) [17/50]  V0=0.587 V4=0.588 V5=0.567 V6=0.637 V7=0.638
+[21:09:01] done confirm:101:A1 (663s) [18/50]  V0=0.580 V4=0.581 V5=0.567 V6=0.586 V7=0.577
+[21:12:16] done confirm:100:A2 (1377s) [19/50]  V8=0.611
+[21:13:00] done confirm:101:A2 (1378s) [20/50]  V8=0.607
+[21:13:11] done confirm:101:B (1399s) [21/50]  V9=0.624
+[21:22:34] done confirm:102:A1 (574s) [22/50]  V0=0.575 V4=0.612 V5=0.612 V6=0.638 V7=0.634
+[21:32:46] done confirm:102:B (1424s) [23/50]  V9=0.622
+[21:36:02] done confirm:102:A2 (1426s) [24/50]  V8=0.636
+[21:38:17] done confirm:103:B (1506s) [25/50]  V9=0.677
+[21:45:22] done confirm:103:A1 (756s) [26/50]  V0=0.621 V4=0.661 V5=0.661 V6=0.668 V7=0.687
+[21:49:34] done confirm:103:A2 (1620s) [27/50]  V8=0.658
+[21:59:05] done confirm:104:A1 (823s) [28/50]  V0=0.614 V4=0.598 V5=0.598 V6=0.618 V7=0.626
+[22:05:50] done confirm:104:B (1788s) [29/50]  V9=0.639
+[22:07:28] done confirm:104:A2 (1751s) [30/50]  V8=0.622
+/usr/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+[13:44:00] tiers: {'base': 66, 'A1': 215, 'A2': 219, 'B': 240}; resume from 48 finished tasks
+[13:44:00] 20 tasks to run, 48 already in cls_improvement2.partial.json
+[13:49:13] done confirm:105:A1 (308s) [1/20]  V0=0.619 V4=0.626 V5=0.626 V6=0.644 V7=0.651
+[13:57:40] done confirm:105:A2 (816s) [2/20]  V8=0.639
+[13:57:52] done confirm:106:B (827s) [3/20]  V9=0.635
+[13:57:54] done confirm:105:B (829s) [4/20]  V9=0.645
+[14:03:18] done confirm:106:A1 (338s) [5/20]  V0=0.599 V4=0.596 V5=0.596 V6=0.626 V7=0.629
+[14:03:19] done confirm:106:A2 (846s) [6/20]  V8=0.628
+[14:08:21] done confirm:107:A1 (303s) [7/20]  V0=0.574 V4=0.602 V5=0.597 V6=0.615 V7=0.617
+[14:09:46] done confirm:107:A2 (712s) [8/20]  V8=0.614
+[14:10:04] done confirm:107:B (732s) [9/20]  V9=0.623
+[14:14:13] done confirm:108:A1 (267s) [10/20]  V0=0.592 V4=0.629 V5=0.629 V6=0.594 V7=0.597
+[14:14:35] done confirm:108:B (676s) [11/20]  V9=0.629
+[14:18:47] done confirm:108:A2 (626s) [12/20]  V8=0.611
+[14:18:53] done confirm:109:A1 (258s) [13/20]  V0=0.576 V4=0.573 V5=0.573 V6=0.595 V7=0.587
+[14:20:27] done confirm:109:B (622s) [14/20]  V9=0.625
+[14:22:04] done ablation:0 (197s) [15/20]
+[14:22:13] done ablation:1 (200s) [16/20]
+[14:23:43] done ablation:2 (196s) [17/20]
+[14:23:46] done confirm:109:A2 (573s) [18/20]  V8=0.606
+[14:24:47] done ablation:3 (163s) [19/20]
+[14:24:50] done ablation:4 (157s) [20/20]
+[14:24:50] leave-one-site-out rules per tier: {'A1': 'V7', 'A2': 'V7', 'B': 'V7'}
+[14:24:50] 126 tasks to run, 0 already in cls_improvement2.partial.json
+[14:28:53] done loso:A1:V7:Bull (232s) [1/126]
+[14:28:53] done loso:A1:V7:Cockatoo (232s) [2/126]
+[14:28:59] done loso:A1:V7:Bear (238s) [3/126]
+[14:29:01] done loso:A1:V7:Bobcat (240s) [4/126]
+[14:32:28] done loso:A1:V7:Eagle (215s) [5/126]
+[14:32:32] done loso:A1:V7:Fox (214s) [6/126]
+[14:32:46] done loso:A1:V7:Gator (225s) [7/126]
+[14:32:50] done loso:A1:V7:Crow (237s) [8/126]
+[14:35:57] done loso:A1:V7:Hog (209s) [9/126]
+[14:36:02] done loso:A1:V7:Lamb (209s) [10/126]
+[14:36:30] done loso:A1:V7:Moose (224s) [11/126]
+[14:36:34] done loso:A1:V7:Mouse (225s) [12/126]
+[14:39:34] done loso:A1:V7:Panther (217s) [13/126]
+[14:39:45] done loso:A1:V7:Peacock (224s) [14/126]
+[14:39:48] done loso:A1:V7:Rat (198s) [15/126]
+[14:40:20] done loso:A1:V7:Robin (226s) [16/126]
+[14:43:14] done loso:A1:V7:Shrew (220s) [17/126]
+[14:43:32] done loso:A1:V7:Wolf (226s) [18/126]
+[14:43:33] done loso:A2:V7:Bear (226s) [19/126]
+[14:44:04] done loso:A2:V7:Bobcat (224s) [20/126]
+[14:46:43] done loso:A2:V7:Bull (209s) [21/126]
+[14:47:01] done loso:A2:V7:Cockatoo (210s) [22/126]
+[14:47:19] done loso:A2:V7:Crow (226s) [23/126]
+[14:47:37] done loso:A2:V7:Eagle (213s) [24/126]
+[14:50:11] done loso:A2:V7:Fox (208s) [25/126]
+[14:50:38] done loso:A2:V7:Gator (217s) [26/126]
+[14:50:47] done loso:A2:V7:Hog (208s) [27/126]
+[14:51:01] done loso:A2:V7:Lamb (204s) [28/126]
+[14:53:51] done loso:A2:V7:Moose (220s) [29/126]
+[14:54:18] done loso:A2:V7:Mouse (220s) [30/126]
+[14:54:20] done loso:A2:V7:Panther (213s) [31/126]
+[14:54:37] done loso:A2:V7:Peacock (216s) [32/126]
+[14:57:15] done loso:A2:V7:Rat (204s) [33/126]
+[14:58:03] done loso:A2:V7:Robin (225s) [34/126]
+[14:58:12] done loso:A2:V7:Shrew (232s) [35/126]
+[14:58:19] done loso:A2:V7:Wolf (222s) [36/126]
+[15:01:08] done loso:B:V7:Bear (233s) [37/126]
+[15:02:09] done loso:B:V7:Bobcat (246s) [38/126]
+[15:02:11] done loso:B:V7:Bull (239s) [39/126]
+[15:02:18] done loso:B:V7:Cockatoo (239s) [40/126]
+[15:05:09] done loso:B:V7:Crow (241s) [41/126]
+[15:05:52] done loso:B:V7:Fox (221s) [42/126]
+[15:05:54] done loso:B:V7:Eagle (225s) [43/126]
+[15:06:06] done loso:B:V7:Gator (228s) [44/126]
+[15:08:43] done loso:B:V7:Hog (214s) [45/126]
+[15:09:32] done loso:B:V7:Lamb (220s) [46/126]
+[15:09:45] done loso:B:V7:Moose (230s) [47/126]
+[15:09:58] done loso:B:V7:Mouse (232s) [48/126]
+[15:12:33] done loso:B:V7:Panther (230s) [49/126]
+[15:13:17] done loso:B:V7:Rat (212s) [50/126]
+[15:13:34] done loso:B:V7:Peacock (243s) [51/126]
+[15:13:40] done loso:base:V0:Bear (6s) [52/126]
+[15:13:45] done loso:base:V0:Bobcat (5s) [53/126]
+[15:13:51] done loso:base:V0:Bull (6s) [54/126]
+[15:13:56] done loso:base:V0:Cockatoo (5s) [55/126]
+[15:13:58] done loso:B:V7:Robin (240s) [56/126]
+[15:14:00] done loso:base:V0:Crow (5s) [57/126]
+[15:14:02] done loso:base:V0:Eagle (4s) [58/126]
+[15:14:04] done loso:base:V0:Fox (3s) [59/126]
+[15:14:06] done loso:base:V0:Gator (4s) [60/126]
+[15:14:09] done loso:base:V0:Hog (5s) [61/126]
+[15:14:11] done loso:base:V0:Lamb (5s) [62/126]
+[15:14:14] done loso:base:V0:Moose (5s) [63/126]
+[15:14:17] done loso:base:V0:Mouse (6s) [64/126]
+[15:14:20] done loso:base:V0:Panther (6s) [65/126]
+[15:14:22] done loso:base:V0:Peacock (5s) [66/126]
+[15:14:24] done loso:base:V0:Rat (4s) [67/126]
+[15:14:28] done loso:base:V0:Robin (6s) [68/126]
+[15:14:29] done loso:base:V0:Shrew (5s) [69/126]
+[15:14:33] done loso:base:V0:Wolf (5s) [70/126]
+[15:14:43] done loso:A1:V4:Bear (13s) [71/126]
+[15:14:46] done loso:A1:V4:Bobcat (14s) [72/126]
+[15:14:55] done loso:A1:V4:Bull (12s) [73/126]
+[15:15:01] done loso:A1:V4:Cockatoo (14s) [74/126]
+[15:15:09] done loso:A1:V4:Crow (14s) [75/126]
+[15:15:13] done loso:A1:V4:Eagle (12s) [76/126]
+[15:15:21] done loso:A1:V4:Fox (12s) [77/126]
+[15:15:27] done loso:A1:V4:Gator (14s) [78/126]
+[15:15:33] done loso:A1:V4:Hog (12s) [79/126]
+[15:15:43] done loso:A1:V4:Lamb (17s) [80/126]
+[15:15:55] done loso:A1:V4:Moose (22s) [81/126]
+[15:16:07] done loso:A1:V4:Mouse (24s) [82/126]
+[15:16:14] done loso:A1:V4:Panther (19s) [83/126]
+[15:16:27] done loso:A1:V4:Peacock (20s) [84/126]
+[15:16:33] done loso:A1:V4:Rat (19s) [85/126]
+[15:16:33] done loso:B:V7:Shrew (240s) [86/126]
+[15:16:50] done loso:A1:V4:Robin (23s) [87/126]
+[15:16:54] done loso:A1:V4:Wolf (21s) [88/126]
+[15:16:58] done loso:A1:V4:Shrew (25s) [89/126]
+[15:17:10] done loso:A2:V4:Bear (20s) [90/126]
+[15:17:13] done loso:A2:V4:Bobcat (19s) [91/126]
+[15:17:16] done loso:A2:V4:Bull (18s) [92/126]
+[15:17:27] done loso:A2:V4:Cockatoo (17s) [93/126]
+[15:17:30] done loso:B:V7:Wolf (253s) [94/126]
+[15:17:32] done loso:A2:V4:Crow (19s) [95/126]
+[15:17:33] done loso:A2:V4:Eagle (17s) [96/126]
+[15:17:42] done loso:A2:V4:Fox (14s) [97/126]
+[15:17:45] done loso:A2:V4:Hog (12s) [98/126]
+[15:17:45] done loso:A2:V4:Gator (15s) [99/126]
+[15:17:47] done loso:A2:V4:Lamb (14s) [100/126]
+[15:18:01] done loso:A2:V4:Moose (19s) [101/126]
+[15:18:03] done loso:A2:V4:Panther (18s) [102/126]
+[15:18:04] done loso:A2:V4:Peacock (17s) [103/126]
+[15:18:05] done loso:A2:V4:Mouse (20s) [104/126]
+[15:18:22] done loso:A2:V4:Rat (21s) [105/126]
+[15:18:26] done loso:A2:V4:Wolf (22s) [106/126]
+[15:18:31] done loso:A2:V4:Robin (28s) [107/126]
+[15:18:32] done loso:A2:V4:Shrew (29s) [108/126]
+[15:18:46] done loso:B:V4:Bear (24s) [109/126]
+[15:18:48] done loso:B:V4:Bobcat (22s) [110/126]
+[15:18:49] done loso:B:V4:Bull (18s) [111/126]
+[15:18:50] done loso:B:V4:Cockatoo (18s) [112/126]
+[15:19:03] done loso:B:V4:Eagle (15s) [113/126]
+[15:19:04] done loso:B:V4:Crow (18s) [114/126]
+[15:19:04] done loso:B:V4:Fox (15s) [115/126]
+[15:19:05] done loso:B:V4:Gator (15s) [116/126]
+[15:19:16] done loso:B:V4:Hog (13s) [117/126]
+[15:19:17] done loso:B:V4:Lamb (13s) [118/126]
+[15:19:18] done loso:B:V4:Moose (14s) [119/126]
+[15:19:19] done loso:B:V4:Mouse (13s) [120/126]
+[15:19:28] done loso:B:V4:Panther (12s) [121/126]
+[15:19:28] done loso:B:V4:Rat (10s) [122/126]
+[15:19:29] done loso:B:V4:Peacock (12s) [123/126]
+[15:19:31] done loso:B:V4:Robin (12s) [124/126]
+[15:19:37] done loso:B:V4:Shrew (10s) [125/126]
+[15:19:38] done loso:B:V4:Wolf (9s) [126/126]
+[15:19:40] wrote /home/tzafar632/jc/reports/cls_improvement2.json
