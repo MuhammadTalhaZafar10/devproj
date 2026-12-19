@@ -1,0 +1,58 @@
+{"seed": 200, "tier": "A1", "rf100_cls": 0.5706, "rf_cls": 0.5537, "et_cls": 0.5801, "lgbm_cls": 0.5738, "lgbm_reg_tuned": 0.5806, "rf_reg_tuned": 0.5541, "et_reg_tuned": 0.5995, "vote_cls": 0.5862, "reg_avg_tuned": 0.5842, "stack_cls": 0.5747, "stack_reg": 0.5718, "stack_all": 0.5731, "cv_vote_cls": 0.6078, "cv_reg_avg": 0.6161, "seconds": 645.5}
+{"seed": 201, "tier": "A1", "rf100_cls": 0.6087, "rf_cls": 0.5931, "et_cls": 0.5901, "lgbm_cls": 0.6032, "lgbm_reg_tuned": 0.575, "rf_reg_tuned": 0.5927, "et_reg_tuned": 0.6121, "vote_cls": 0.6058, "reg_avg_tuned": 0.617, "stack_cls": 0.5962, "stack_reg": 0.5999, "stack_all": 0.6079, "cv_vote_cls": 0.601, "cv_reg_avg": 0.6136, "seconds": 653.9}
+{"seed": 200, "tier": "B", "rf100_cls": 0.5572, "rf_cls": 0.5555, "et_cls": 0.608, "lgbm_cls": 0.5559, "lgbm_reg_tuned": 0.5561, "rf_reg_tuned": 0.5618, "et_reg_tuned": 0.5965, "vote_cls": 0.5517, "reg_avg_tuned": 0.5984, "stack_cls": 0.6145, "stack_reg": 0.6131, "stack_all": 0.6322, "cv_vote_cls": 0.609, "cv_reg_avg": 0.6288, "seconds": 666.8}
+{"seed": 201, "tier": "B", "rf100_cls": 0.5969, "rf_cls": 0.5966, "et_cls": 0.6045, "lgbm_cls": 0.6024, "lgbm_reg_tuned": 0.5775, "rf_reg_tuned": 0.5853, "et_reg_tuned": 0.5582, "vote_cls": 0.5956, "reg_avg_tuned": 0.6184, "stack_cls": 0.6209, "stack_reg": 0.5807, "stack_all": 0.6135, "cv_vote_cls": 0.5995, "cv_reg_avg": 0.6302, "seconds": 669.6}
+{"seed": 202, "tier": "A1", "rf100_cls": 0.5694, "rf_cls": 0.5681, "et_cls": 0.5996, "lgbm_cls": 0.5586, "lgbm_reg_tuned": 0.5729, "rf_reg_tuned": 0.5761, "et_reg_tuned": 0.5672, "vote_cls": 0.5578, "reg_avg_tuned": 0.5676, "stack_cls": 0.6015, "stack_reg": 0.5808, "stack_all": 0.5931, "cv_vote_cls": 0.6113, "cv_reg_avg": 0.6142, "seconds": 676.6}
+{"seed": 202, "tier": "B", "rf100_cls": 0.5789, "rf_cls": 0.5586, "et_cls": 0.596, "lgbm_cls": 0.5724, "lgbm_reg_tuned": 0.588, "rf_reg_tuned": 0.5586, "et_reg_tuned": 0.6065, "vote_cls": 0.554, "reg_avg_tuned": 0.5866, "stack_cls": 0.6368, "stack_reg": 0.6027, "stack_all": 0.6184, "cv_vote_cls": 0.6168, "cv_reg_avg": 0.6316, "seconds": 693.7}
+{"seed": 203, "tier": "A1", "rf100_cls": 0.6191, "rf_cls": 0.6121, "et_cls": 0.6322, "lgbm_cls": 0.6368, "lgbm_reg_tuned": 0.6219, "rf_reg_tuned": 0.6101, "et_reg_tuned": 0.6269, "vote_cls": 0.6321, "reg_avg_tuned": 0.6205, "stack_cls": 0.6367, "stack_reg": 0.6298, "stack_all": 0.6202, "cv_vote_cls": 0.5912, "cv_reg_avg": 0.5994, "seconds": 681.5}
+{"seed": 203, "tier": "B", "rf100_cls": 0.6397, "rf_cls": 0.6324, "et_cls": 0.68, "lgbm_cls": 0.6436, "lgbm_reg_tuned": 0.6262, "rf_reg_tuned": 0.6148, "et_reg_tuned": 0.6438, "vote_cls": 0.6561, "reg_avg_tuned": 0.6232, "stack_cls": 0.6562, "stack_reg": 0.6155, "stack_all": 0.6496, "cv_vote_cls": 0.6094, "cv_reg_avg": 0.6147, "seconds": 696.4}
+{"seed": 204, "tier": "A1", "rf100_cls": 0.55, "rf_cls": 0.5646, "et_cls": 0.592, "lgbm_cls": 0.5841, "lgbm_reg_tuned": 0.5849, "rf_reg_tuned": 0.5597, "et_reg_tuned": 0.5483, "vote_cls": 0.5982, "reg_avg_tuned": 0.5622, "stack_cls": 0.5804, "stack_reg": 0.568, "stack_all": 0.5972, "cv_vote_cls": 0.6219, "cv_reg_avg": 0.6326, "seconds": 756.2}
+{"seed": 205, "tier": "A1", "rf100_cls": 0.6383, "rf_cls": 0.6447, "et_cls": 0.6502, "lgbm_cls": 0.6184, "lgbm_reg_tuned": 0.6197, "rf_reg_tuned": 0.5949, "et_reg_tuned": 0.6408, "vote_cls": 0.6389, "reg_avg_tuned": 0.6254, "stack_cls": 0.6388, "stack_reg": 0.6212, "stack_all": 0.6403, "cv_vote_cls": 0.6071, "cv_reg_avg": 0.6107, "seconds": 766.1}
+{"seed": 204, "tier": "B", "rf100_cls": 0.5677, "rf_cls": 0.5648, "et_cls": 0.6094, "lgbm_cls": 0.6086, "lgbm_reg_tuned": 0.6034, "rf_reg_tuned": 0.5715, "et_reg_tuned": 0.5763, "vote_cls": 0.612, "reg_avg_tuned": 0.5902, "stack_cls": 0.6083, "stack_reg": 0.5899, "stack_all": 0.6118, "cv_vote_cls": 0.6305, "cv_reg_avg": 0.6412, "seconds": 774.6}
+{"seed": 205, "tier": "B", "rf100_cls": 0.6334, "rf_cls": 0.6512, "et_cls": 0.6376, "lgbm_cls": 0.6299, "lgbm_reg_tuned": 0.614, "rf_reg_tuned": 0.6109, "et_reg_tuned": 0.632, "vote_cls": 0.6287, "reg_avg_tuned": 0.65, "stack_cls": 0.6204, "stack_reg": 0.6561, "stack_all": 0.6455, "cv_vote_cls": 0.6109, "cv_reg_avg": 0.6141, "seconds": 798.3}
+{"seed": 206, "tier": "A1", "rf100_cls": 0.6209, "rf_cls": 0.5952, "et_cls": 0.5961, "lgbm_cls": 0.6137, "lgbm_reg_tuned": 0.6243, "rf_reg_tuned": 0.5688, "et_reg_tuned": 0.6057, "vote_cls": 0.5904, "reg_avg_tuned": 0.6082, "stack_cls": 0.5972, "stack_reg": 0.5985, "stack_all": 0.6111, "cv_vote_cls": 0.612, "cv_reg_avg": 0.6202, "seconds": 650.7}
+{"seed": 207, "tier": "A1", "rf100_cls": 0.5648, "rf_cls": 0.5655, "et_cls": 0.5816, "lgbm_cls": 0.5666, "lgbm_reg_tuned": 0.5773, "rf_reg_tuned": 0.5533, "et_reg_tuned": 0.5696, "vote_cls": 0.5765, "reg_avg_tuned": 0.5558, "stack_cls": 0.6059, "stack_reg": 0.577, "stack_all": 0.5842, "cv_vote_cls": 0.6125, "cv_reg_avg": 0.6159, "seconds": 649.8}
+{"seed": 206, "tier": "B", "rf100_cls": 0.6144, "rf_cls": 0.6022, "et_cls": 0.6317, "lgbm_cls": 0.6304, "lgbm_reg_tuned": 0.5816, "rf_reg_tuned": 0.6066, "et_reg_tuned": 0.6214, "vote_cls": 0.6143, "reg_avg_tuned": 0.619, "stack_cls": 0.6328, "stack_reg": 0.6185, "stack_all": 0.6347, "cv_vote_cls": 0.6231, "cv_reg_avg": 0.6245, "seconds": 674.9}
+{"seed": 207, "tier": "B", "rf100_cls": 0.5487, "rf_cls": 0.5819, "et_cls": 0.6229, "lgbm_cls": 0.5827, "lgbm_reg_tuned": 0.5908, "rf_reg_tuned": 0.5679, "et_reg_tuned": 0.5761, "vote_cls": 0.5936, "reg_avg_tuned": 0.5823, "stack_cls": 0.6204, "stack_reg": 0.5963, "stack_all": 0.6189, "cv_vote_cls": 0.6176, "cv_reg_avg": 0.6241, "seconds": 656.5}
+{"seed": 208, "tier": "A1", "rf100_cls": 0.5805, "rf_cls": 0.552, "et_cls": 0.5923, "lgbm_cls": 0.5787, "lgbm_reg_tuned": 0.5452, "rf_reg_tuned": 0.526, "et_reg_tuned": 0.5449, "vote_cls": 0.58, "reg_avg_tuned": 0.5439, "stack_cls": 0.5763, "stack_reg": 0.5681, "stack_all": 0.5722, "cv_vote_cls": 0.619, "cv_reg_avg": 0.6193, "seconds": 662.8}
+{"seed": 209, "tier": "A1", "rf100_cls": 0.5843, "rf_cls": 0.5834, "et_cls": 0.622, "lgbm_cls": 0.6122, "lgbm_reg_tuned": 0.5829, "rf_reg_tuned": 0.5665, "et_reg_tuned": 0.583, "vote_cls": 0.611, "reg_avg_tuned": 0.5806, "stack_cls": 0.6033, "stack_reg": 0.5921, "stack_all": 0.6064, "cv_vote_cls": 0.6045, "cv_reg_avg": 0.622, "seconds": 663.7}
+{"seed": 208, "tier": "B", "rf100_cls": 0.5718, "rf_cls": 0.5525, "et_cls": 0.5949, "lgbm_cls": 0.5806, "lgbm_reg_tuned": 0.5605, "rf_reg_tuned": 0.5424, "et_reg_tuned": 0.5247, "vote_cls": 0.5725, "reg_avg_tuned": 0.5511, "stack_cls": 0.5892, "stack_reg": 0.58, "stack_all": 0.5823, "cv_vote_cls": 0.6158, "cv_reg_avg": 0.6331, "seconds": 682.9}
+{"seed": 209, "tier": "B", "rf100_cls": 0.5971, "rf_cls": 0.608, "et_cls": 0.6089, "lgbm_cls": 0.5861, "lgbm_reg_tuned": 0.5758, "rf_reg_tuned": 0.5831, "et_reg_tuned": 0.5852, "vote_cls": 0.6002, "reg_avg_tuned": 0.5979, "stack_cls": 0.6315, "stack_reg": 0.6016, "stack_all": 0.6222, "cv_vote_cls": 0.606, "cv_reg_avg": 0.6272, "seconds": 681.6}
+{"seed": 210, "tier": "A1", "rf100_cls": 0.6511, "rf_cls": 0.6411, "et_cls": 0.641, "lgbm_cls": 0.6374, "lgbm_reg_tuned": 0.5638, "rf_reg_tuned": 0.6097, "et_reg_tuned": 0.6014, "vote_cls": 0.6378, "reg_avg_tuned": 0.618, "stack_cls": 0.6518, "stack_reg": 0.6214, "stack_all": 0.6686, "cv_vote_cls": 0.5957, "cv_reg_avg": 0.6161, "seconds": 649.9}
+{"seed": 211, "tier": "A1", "rf100_cls": 0.6334, "rf_cls": 0.6438, "et_cls": 0.6342, "lgbm_cls": 0.6406, "lgbm_reg_tuned": 0.6224, "rf_reg_tuned": 0.6556, "et_reg_tuned": 0.6505, "vote_cls": 0.6632, "reg_avg_tuned": 0.6541, "stack_cls": 0.6512, "stack_reg": 0.6293, "stack_all": 0.648, "cv_vote_cls": 0.5879, "cv_reg_avg": 0.6045, "seconds": 645.2}
+{"seed": 210, "tier": "B", "rf100_cls": 0.6313, "rf_cls": 0.6215, "et_cls": 0.6643, "lgbm_cls": 0.6473, "lgbm_reg_tuned": 0.6323, "rf_reg_tuned": 0.5985, "et_reg_tuned": 0.632, "vote_cls": 0.6308, "reg_avg_tuned": 0.6359, "stack_cls": 0.6611, "stack_reg": 0.6368, "stack_all": 0.6749, "cv_vote_cls": 0.6076, "cv_reg_avg": 0.6208, "seconds": 653.9}
+{"seed": 211, "tier": "B", "rf100_cls": 0.6599, "rf_cls": 0.6468, "et_cls": 0.6555, "lgbm_cls": 0.6433, "lgbm_reg_tuned": 0.6127, "rf_reg_tuned": 0.6552, "et_reg_tuned": 0.6484, "vote_cls": 0.6565, "reg_avg_tuned": 0.62, "stack_cls": 0.6622, "stack_reg": 0.663, "stack_all": 0.6711, "cv_vote_cls": 0.6066, "cv_reg_avg": 0.6168, "seconds": 626.5}
+
+MEAN over dev seeds
+tier                A1       B
+rf100_cls       0.5993  0.5997
+rf_cls          0.5931  0.5977
+et_cls          0.6093  0.6261
+lgbm_cls        0.6020  0.6069
+lgbm_reg_tuned  0.5892  0.5932
+rf_reg_tuned    0.5806  0.5881
+et_reg_tuned    0.5958  0.6001
+vote_cls        0.6065  0.6055
+reg_avg_tuned   0.5948  0.6061
+stack_cls       0.6095  0.6295
+stack_reg       0.5965  0.6128
+stack_all       0.6102  0.6313
+cv_vote_cls     0.6060  0.6127
+cv_reg_avg      0.6154  0.6256
+
+SD
+tier                A1       B
+rf100_cls       0.0319  0.0344
+rf_cls          0.0335  0.0340
+et_cls          0.0239  0.0268
+lgbm_cls        0.0278  0.0302
+lgbm_reg_tuned  0.0253  0.0236
+rf_reg_tuned    0.0328  0.0297
+et_reg_tuned    0.0328  0.0360
+vote_cls        0.0298  0.0334
+reg_avg_tuned   0.0323  0.0258
+stack_cls       0.0270  0.0212
+stack_reg       0.0229  0.0261
+stack_all       0.0286  0.0251
+cv_vote_cls     0.0101  0.0081
+cv_reg_avg      0.0081  0.0078
