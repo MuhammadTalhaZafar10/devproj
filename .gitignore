@@ -40,17 +40,6 @@ reports/figures/*.png
 # Third-party papers (copyright) and scratch
 *.pdf
 frontend/.angular/
-!docs/paper/paper.pdf
-!docs/paper/latex/figures/*.pdf
-docs/paper/latex/main.pdf
-docs/paper/latex/*.aux
-docs/paper/latex/*.bbl
-docs/paper/latex/*.blg
-docs/paper/latex/*.fls
-docs/paper/latex/*.fdb_latexmk
-docs/paper/latex/*.log
-docs/paper/latex/*.out
-docs/paper/paper.html
 !backend/models/cls_model.joblib
 
 # Local task board for the side pane

@@ -344,7 +344,6 @@ at a time with `curl` (median, minimum to maximum): `GET /api/health` 0.45 s (0.
 
 Port 8080 (PHP) and 5000 (ML) are not opened. Outbound traffic is the AWS default (all allowed).
 
-![Security group inbound rules](docs/evidence/aws_security_group.png)
 
 ### Deploy commands
 
@@ -467,12 +466,12 @@ Baseline paper and dataset:
 ├── ansible/              ansible.cfg, inventory.ini, install_monitoring.yml, playbook_run.log
 ├── deploy/               EC2 provision, deploy and teardown scripts and their README
 ├── e2e/                  Playwright tests and smoke.sh for the three-service stack
-├── paper/                IEEE Transactions manuscript: main.tex, references.bib, figures/, Journal_Manuscript.pdf
+├── paper/                IEEE Transactions manuscript: main.tex, references.bib, figures/, make_figures.py (results charts), Journal_Manuscript.pdf
 ├── reports/              Result JSON files the ML service serves and the manuscript tables come from
 ├── docs/
 │   ├── evidence/         docker_compose_ps.txt, docker_images.txt and the CI / UI / AWS screenshots
 │   ├── superpowers/plans/  capstone master plan with the PHP API contract
-│   └── lab13/, paper/    earlier Lab 13 evidence and the earlier conference-format paper
+│   └── technical_report.md, novelty.md, model_provenance.md, environment.md   research and environment notes
 ├── .github/workflows/
 │   ├── backend-ci.yml        PHP pipeline
 │   ├── frontend-ci.yml       Angular pipeline

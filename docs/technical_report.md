@@ -100,18 +100,20 @@ Limits: protocol differences mix several changes at once (unseen buildings, unse
 per fold), and the experiment does not separate them. Single seed for P1, P1b and P3.
 
 ## 6. System
-Flask API (`backend/app.py`): `/health`, `/model-info`, `/results`, `/novelty`, `/examples`, `/predict`. `/predict`
-takes 168 hourly readings, or the 54 features as a flat object, and returns the class, the probabilities and an
-`explanation` list of the six features that moved the result most. The page adds CSV upload, a per-site bar chart and
-a "Why this answer?" panel. Without a trained artifact it answers 503; there is
-no fake fallback. On 30 held-out single weeks the live API was right 14 times (47 %), consistent with the 0.55
-row-level whole-building score: one week is a noisy sample.
+The system has three containers (see the root `README.md` and `docs/environment.md`). The model service
+(`backend/app.py`, Flask with gunicorn, port 5000, reachable only inside the Compose network) offers `/health`,
+`/model-info`, `/results`, `/novelty`, `/examples` and `/predict`. `/predict` takes 168 hourly readings, or the 54
+features as a flat object, and returns the class, the probabilities and an `explanation` list of the six features that
+moved the result most. Without a trained artifact it answers 503; there is no fake fallback. A PHP API (`backend-php/`,
+Slim 4 with SQLite) adds registration and login, the building catalog and the stored prediction history, and passes
+prediction and results requests on to the model service. The Angular 19 app (served by nginx, which proxies `/api` to
+the PHP API) shows the catalog, a prediction with an explanation of the features that moved it, and the history. The static results page
+also builds for GitHub Pages, where no backend exists. On 30 held-out single weeks the live model service was right 14
+times (47 %), consistent with the 0.55 row-level whole-building score: one week is a noisy sample.
 
-Angular 19 page on GitHub Pages: static JSON for all results, live classification when the backend is reachable
-(address set in `frontend/public/config.json`). GitHub Pages cannot run Flask.
-
-Tests: 48 backend tests and 12 frontend tests pass locally; CI runs the backend tests and the Angular build, and a
-second workflow builds both Docker images, starts them with Compose and smoke-tests the API. See `docs/lab13/`.
+Tests and pipelines: the counts and commands are listed in section 9 of the root `README.md`. The workflows are
+`backend-ci.yml`, `frontend-ci.yml`, `ml-ci.yml`, `integration-e2e.yml` and `pages.yml`; the deployment to AWS EC2 is
+described in `deploy/README.md`.
 
 ## 7. Limitations
 - Cohort, features and class cutoffs differ from the paper's; comparison is indicative.
