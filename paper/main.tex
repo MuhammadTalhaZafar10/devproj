@@ -1073,6 +1073,8 @@ Ansible installs and verifies a monitoring toolset in all three running containe
 
 Table~\ref{tab:ansible} gives the play recap of the two runs, saved in \code{ansible/playbook_run.log}. The first run, on fresh containers, changed each of the three hosts once. The second run, on the same containers, skipped the install task on all three and reported \code{changed=0}, which is the idempotence check. The packages live in each container's writable layer, so a recreated container needs the playbook again.
 
+The playbook is also part of the automation. In the combined workflow (\code{integration-e2e.yml}) the quality-gate job runs it twice on the containers it has just built: the first run installs the tools, and the job fails unless the second run reports \code{changed=0} with no failed or unreachable host. Both run logs are uploaded as the artifact \code{ansible-run-logs}. The deploy job runs the same playbook on the server's containers after each redeploy; like the rest of that job it has not yet run, because the deployment secrets are not set.
+
 % ---------------------------------------------------------------- Table Ansible
 \begin{table}[t]
 \centering
@@ -1182,7 +1184,7 @@ Two of the three images contain no Python, so most Ansible modules cannot run & 
 \addlinespace
 The model-service image runs as a non-root user, which cannot install packages & The inventory connects as root\\
 \addlinespace
-Packages installed by Ansible are lost when a container is recreated & Open: the playbook has to be run again; it is not part of the pipelines\\
+Packages installed by Ansible are lost when a container is recreated & Handled in the pipelines: the quality gate runs the playbook on its freshly built containers, and the deploy job runs it on the server after each redeploy\\
 \addlinespace
 The AWS scripts were written before an AWS account was available & Their first run, from AWS CloudShell, provisioned the instance and deployed the stack without changes to the scripts\\
 \bottomrule
@@ -1197,7 +1199,7 @@ The measurements in Table~\ref{tab:ec2} describe one deployment on one instance.
 \else
 No AWS deployment is claimed here: the scripts, the gated \code{deploy} job and its secrets-based target are prepared, and Table~\ref{tab:ec2} is a plan.
 \fi
-The Ansible recap shows that the playbook is idempotent on running containers, not that the monitoring tools are used anywhere in the pipeline. The public GitHub Pages site serves the static build, so its live classification and catalog need a running backend. The experiments themselves are rerun with the commands of Section~\ref{sec:repro}, not by CI.
+The Ansible recap shows that the playbook is idempotent on running containers, not that the monitoring tools are used for anything beyond the playbook's own checks. The public GitHub Pages site serves the static build, so its live classification and catalog need a running backend. The experiments themselves are rerun with the commands of Section~\ref{sec:repro}, not by CI.
 
 \subsection{DevOps Tools and Their Contribution}\label{sec:devops}
 
