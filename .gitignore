@@ -47,6 +47,8 @@ frontend/.angular/
 
 # Capstone paper folder
 !paper/Journal_Manuscript.pdf
+!paper/Journal_Manuscript_v2.pdf
+!paper/archive/**/*.pdf
 !paper/figures/*.pdf
 paper/main.pdf
 paper/*.aux
