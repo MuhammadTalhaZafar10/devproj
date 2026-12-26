@@ -37,7 +37,7 @@ Research and teaching prototype. It is not an energy audit and must not drive in
 | Dataset and data dictionary | [dataset/](dataset/) · [DATA_DICTIONARY.md](dataset/DATA_DICTIONARY.md) |
 | Ansible | [inventory.ini](ansible/inventory.ini) · [install_monitoring.yml](ansible/install_monitoring.yml) · [run log](ansible/playbook_run.log) |
 | AWS deploy scripts and proof | [deploy/](deploy/) · [instance facts](deploy/ec2_state.env) · [deploy check output](docs/evidence/aws_deploy_check.txt) |
-| Journal manuscript (PDF) | [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) · [LaTeX source](paper/main.tex) |
+| Journal manuscript (PDF) | [Version 2.0](paper/Journal_Manuscript_v2.pdf) (current, 12 pages) · [LaTeX source](paper/main.tex) · [Version 1](paper/archive/v1/Journal_Manuscript.pdf) (kept for reference) |
 | Screenshots and evidence | [docs/evidence/](docs/evidence/) |
 
 ## Table of contents
@@ -435,20 +435,20 @@ bdg2-php                   : ok=6    changed=0    unreachable=0    failed=0    s
 
 The first recap is run 1 (one change per container), the second is run 2 (nothing changed, the install task skipped).
 This run targets the containers of the Docker daemon on the development machine, where the same three images run.
-The playbook was not run against the containers on the EC2 instance.
+On the EC2 instance the deploy job runs the same playbook after each redeploy (see the runs above).
 
 ## 6. Research Manuscript & Citation
 
-- **Compiled PDF:** [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf)
+- **Compiled PDF:** [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) (version 2.0, same file as [Journal_Manuscript_v2.pdf](paper/Journal_Manuscript_v2.pdf)); the old [version 1](paper/archive/v1/) is kept with its sources
 - **LaTeX sources:** [paper/main.tex](paper/main.tex) (`\documentclass[journal]{IEEEtran}`), [paper/references.bib](paper/references.bib), figures in [paper/figures/](paper/figures)
-- **Target journal:** IEEE Transactions (IEEEtran journal template). The manuscript has not been submitted or published.
+- **Target journal:** IEEE Access (IEEEtran journal template). The manuscript has not been submitted or published.
 
-Compile (needs TeX Live with `IEEEtran`, `tikz`, `flushend`, `microtype`, `latexmk`; `paper/.latexmkrc` selects pdfLaTeX and BibTeX):
+Compile (needs TeX Live with `IEEEtran`, `tikz`, `algorithms`, `algorithmicx`, `stfloats`, `microtype`, `latexmk`; `paper/.latexmkrc` selects pdfLaTeX and BibTeX):
 
 ```bash
 cd paper
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-cp main.pdf Journal_Manuscript.pdf
+cp main.pdf Journal_Manuscript.pdf && cp main.pdf Journal_Manuscript_v2.pdf
 ```
 
 On Overleaf: upload the `paper/` folder as a zip, set the compiler to pdfLaTeX and the main document to `main.tex`.
@@ -459,7 +459,7 @@ Cite the manuscript:
 @unpublished{zafar2026bdg2,
   author = {Zafar, Muhammad Talha},
   title  = {Reproducing a Smart-Meter Building Performance-Class Classifier on {BDG2} and Evaluating It on Unseen Buildings and Unseen Sites},
-  note   = {Unpublished manuscript, Department of Creative Technologies, Air University, Islamabad. Prepared in IEEE Transactions (IEEEtran journal) format},
+  note   = {Unpublished manuscript, Department of Creative Technologies, Air University, Islamabad. Version 2.0, prepared in IEEE (IEEEtran journal) format},
   year   = {2026},
   url    = {https://github.com/MuhammadTalhaZafar10/devproj/blob/main/paper/Journal_Manuscript.pdf}
 }
@@ -501,7 +501,7 @@ Baseline paper and dataset:
 ├── ansible/              ansible.cfg, inventory.ini, install_monitoring.yml, playbook_run.log
 ├── deploy/               EC2 provision, deploy and teardown scripts and their README
 ├── e2e/                  Playwright tests and smoke.sh for the three-service stack
-├── paper/                IEEE Transactions manuscript: main.tex, references.bib, figures/, make_figures.py (results charts), Journal_Manuscript.pdf
+├── paper/                IEEE manuscript: main.tex, references.bib, figures/, tables/, make_figures.py, make_tables.py, Journal_Manuscript.pdf (version 2.0), archive/v1/
 ├── reports/              Result JSON files the ML service serves and the manuscript tables come from
 ├── docs/
 │   ├── evidence/         docker_compose_ps.txt, docker_images.txt and the CI / UI / AWS screenshots
